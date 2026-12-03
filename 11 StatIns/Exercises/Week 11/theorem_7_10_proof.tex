@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{framed}
+
+\newtheorem*{theorem}{Theorem 7.10 (Asymptotic normality of Poisson regression hazard estimator)}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\definecolor{whyshade}{gray}{0.94}
+\newenvironment{why}
+  {\colorlet{shadecolor}{whyshade}\begin{shaded}\small\noindent\textbf{Why.}\ }
+  {\end{shaded}}
+
+\newcommand{\Hb}{\overline{H}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\dto}{\xrightarrow{d}}
+\newcommand{\pto}{\xrightarrow{P}}
+\newcommand{\1}{\mathbf{1}}
+
+\title{Proof of Theorem 7.10 with explanations}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\paragraph{Setup.} $(W_i,\delta_i)$, $i=1,\dots,n$, are i.i.d.\ with $W_i=Z_i\wedge C_i$, $\delta_i=\1(Z_i\le C_i)$, and $Z_i$ independent of $C_i$. Write $\Hb(u)=P(W\ge u)$, $t\in I_n=[t_{k_n-1},t_{k_n})$, $\Delta_n=t_{k_n}-t_{k_n-1}$, and
+\[
+\hat\lambda_{k_n}=\frac{O(k_n)}{E(k_n)},\qquad
+O(k)=\sum_{i=1}^n\delta_i\1(W_i\in[t_{k-1},t_k)),\qquad
+E(k)=\sum_{i=1}^n\big(t_k\wedge W_i-t_{k-1}\wedge W_i\big).
+\]
+
+\begin{theorem}
+Assume independent censoring, let $t$ be fixed with $\lambda(t)>0$, $\Hb(t)>0$, and $k=k_n$ such that $t\in I_n=[t_{k-1},t_k)$ is a deterministic interval with $\Delta_n=t_k-t_{k-1}$. Assume $\Hb$ and $\lambda$ are $C^1$ and $C^2$, respectively, in a neighbourhood of $t$. Let $\Delta_n\to0$, $n\Delta_n\to\infty$ and $n\Delta_n^3\to0$. Then
+\[
+\sqrt{n\Delta_n}\,\big(\hat\lambda_{k_n}-\lambda(t)\big)\dto N\Big(0,\frac{\lambda(t)}{\Hb(t)}\Big).
+\]
+\end{theorem}
+
+\begin{proof}
+We recast the estimator as a ratio of event counts and exposures over the shrinking interval. Define
+\[
+X_{i,n}:=\delta_i\1(W_i\in I_n),\qquad Z_{i,n}:=\int_{I_n}\1(W_i\ge u)\,du.
+\]
+
+\begin{why}
+\emph{Link to $O$ and $E$.} $X_{i,n}=1$ exactly when individual $i$ is observed to die in $I_n$. $Z_{i,n}$ is the time individual $i$ spends at risk in $I_n$:
+\[
+Z_{i,n}=t_{k_n}\wedge W_i-t_{k_n-1}\wedge W_i=
+\begin{cases}
+0, & W_i<t_{k_n-1}\quad\text{(gone before the interval)},\\
+W_i-t_{k_n-1}, & W_i\in I_n\quad\text{(leaves inside the interval)},\\
+\Delta_n, & W_i\ge t_{k_n}\quad\text{(survives the interval)}.
+\end{cases}
+\]
+Hence $O(k_n)=\sum_iX_{i,n}$ and $E(k_n)=\sum_iZ_{i,n}$, so $\hat\lambda_{k_n}=\sum_iX_{i,n}/\sum_iZ_{i,n}$ is deaths per unit of time at risk. (Note: $Z_{i,n}$ is not the lifetime $Z_i$.)
+\end{why}
+
+\noindent By independent censoring, Fubini's theorem and Taylor expansion,
+\begin{align*}
+\mu_n&:=\E[X_{i,n}]=\int_{I_n}\lambda(u)\Hb(u)\,du=\Delta_n\lambda(t)\Hb(t)+O(\Delta_n^2),\\
+\eta_n&:=\E[Z_{i,n}]=\int_{I_n}\Hb(u)\,du=\Delta_n\Hb(t)+O(\Delta_n^2).
+\end{align*}
+
+\begin{why}
+$\E[X_{i,n}]=P(Z\in I_n,\,C\ge Z)=\int_{I_n}\overline G(u-)f(u)\,du$, and $\overline G(u-)f(u)=\overline G(u-)\overline F(u)\lambda(u)=\Hb(u)\lambda(u)$. Fubini gives $\E\int_{I_n}\1(W\ge u)\,du=\int_{I_n}P(W\ge u)\,du$. Since $|u-t|\le\Delta_n$ on $I_n$, replacing the integrand by its value at $t$ costs $O(\Delta_n)\cdot\Delta_n=O(\Delta_n^2)$.
+\end{why}
+
+\noindent Also, since $0\le Z_{i,n}\le\Delta_n$,
+\[
+\Var(Z_{i,n})\le\E[Z_{i,n}^2]\le\Delta_n\E[Z_{i,n}]=\Delta_n\eta_n=O(\Delta_n^2),
+\]
+hence
+\[
+E(k_n)-n\eta_n=O_P(\sqrt n\,\Delta_n),\qquad E(k_n)=n\Delta_n\big(\Hb(t)+o_P(1)\big).
+\]
+
+\begin{why}
+By linearity, $n\eta_n$ is the mean of the exposure:
+\[
+\E[E(k_n)]=\sum_{i=1}^n\E[Z_{i,n}]=n\eta_n,
+\]
+so $E(k_n)-n\eta_n$ is the exposure centred at its own mean. By independence, $\Var(E(k_n))=n\Var(Z_{i,n})=O(n\Delta_n^2)$. Chebyshev's inequality $P(|Y-\E Y|>a)\le\Var(Y)/a^2$ with $Y=E(k_n)$ and $a=M\sqrt n\,\Delta_n$ gives
+\[
+P\big(|E(k_n)-n\eta_n|>M\sqrt n\,\Delta_n\big)\le\frac{\Var(E(k_n))}{M^2n\Delta_n^2}\le\frac{C}{M^2},
+\]
+which is the definition of $O_P(\sqrt n\,\Delta_n)$. Dividing by $n\Delta_n$,
+\[
+\frac{E(k_n)}{n\Delta_n}=\frac{\eta_n}{\Delta_n}+O_P(n^{-1/2})=\Hb(t)+O(\Delta_n)+O_P(n^{-1/2})\pto\Hb(t).
+\]
+\end{why}
+
+\noindent Now notice
+\[
+\Var\Big(\sum_{i=1}^nX_{i,n}\Big)=n\mu_n(1-\mu_n)\sim n\mu_n\sim n\Delta_n\lambda(t)\Hb(t),
+\]
+and since the $X_{i,n}$ are uniformly bounded, the Lindeberg condition for the normalised triangular array holds. Therefore, by Theorem~1.7,
+\[
+\frac{O(k_n)-n\mu_n}{\sqrt{n\mu_n(1-\mu_n)}}\dto N(0,1),
+\qquad\text{and hence}\qquad
+\frac{O(k_n)-n\mu_n}{\sqrt{n\Delta_n}}\dto N\big(0,\lambda(t)\Hb(t)\big).
+\]
+
+\begin{why}
+The law of $X_{i,n}$ depends on $n$, so we need a triangular-array CLT. Apply Theorem~1.7 with $p=1$ and
+\[
+Z_{nm}:=\frac{X_{m,n}-\mu_n}{s_n},\qquad s_n^2:=n\mu_n(1-\mu_n),\qquad m=1,\dots,n.
+\]
+\begin{itemize}
+\item \emph{Mean and second moment.} $\E[Z_{nm}]=0$ and $\E[Z_{nm}^2]<\infty$ (Bernoulli). Also $s_n>0$ for large $n$, since $\mu_n>0$ and $\mu_n\to0$.
+\item \emph{Variance condition.} $\Var(X_{m,n})=\mu_n(1-\mu_n)$, so
+\[
+\sum_{m=1}^n\Var(Z_{nm})=\frac{n\mu_n(1-\mu_n)}{s_n^2}=1\quad\text{for every }n.
+\]
+So $\Sigma=1$ by construction of the normalisation; nothing has to be shown.
+\item \emph{Lindeberg condition.} $|X_{m,n}-\mu_n|\le1$, so $|Z_{nm}|\le1/s_n$. Moreover
+\[
+s_n^2=n\Delta_n\cdot\frac{\mu_n}{\Delta_n}\cdot(1-\mu_n)\to\infty,
+\]
+since $n\Delta_n\to\infty$, $\mu_n/\Delta_n\to\lambda(t)\Hb(t)>0$ and $1-\mu_n\to1$. For fixed $c>0$, once $s_n>1/c$ the event $\{|Z_{nm}|>c\}$ is empty, so
+\[
+\sum_{m=1}^n\E\big[Z_{nm}^2;\,|Z_{nm}|>c\big]=0\quad\text{for all large }n.
+\]
+Boundedness alone is not enough: we also need $s_n\to\infty$, which uses $n\Delta_n\to\infty$ and $\lambda(t)\Hb(t)>0$.
+\end{itemize}
+The second display follows by multiplying by the deterministic factor $s_n/\sqrt{n\Delta_n}\to\sqrt{\lambda(t)\Hb(t)}$.
+
+\smallskip
+\emph{Shortcut.} One can normalise by $\sqrt{n\Delta_n}$ directly: with $\tilde Z_{nm}:=(X_{m,n}-\mu_n)/\sqrt{n\Delta_n}$,
+\[
+\sum_{m=1}^n\Var(\tilde Z_{nm})=\frac{\mu_n}{\Delta_n}(1-\mu_n)\to\lambda(t)\Hb(t)=:\Sigma,
+\]
+and Lindeberg holds as above since $|\tilde Z_{nm}|\le1/\sqrt{n\Delta_n}\to0$. Theorem~1.7 then gives $N(0,\lambda(t)\Hb(t))$ in one step.
+\end{why}
+
+\noindent Now write
+\[
+\hat\lambda_{k_n}-\lambda(t)=A_n+B_n+C_n,
+\]
+where
+\[
+A_n:=\frac{O(k_n)-n\mu_n}{E(k_n)},\qquad
+B_n:=\frac{n(\mu_n-\lambda(t)\eta_n)}{E(k_n)},\qquad
+C_n:=\frac{\lambda(t)(n\eta_n-E(k_n))}{E(k_n)}.
+\]
+
+\begin{why}
+The three numerators add up to $O(k_n)-\lambda(t)E(k_n)$. $A_n$ is the noise in the occurrences (it drives the limit), $B_n$ is the bias from averaging $\lambda$ over $I_n$, and $C_n$ is the noise in the exposure.
+\end{why}
+
+\noindent For the first term, by Slutsky's Lemma~1.3,
+\[
+\sqrt{n\Delta_n}\,A_n=\frac{n\Delta_n}{E(k_n)}\cdot\frac{O(k_n)-n\mu_n}{\sqrt{n\Delta_n}}\dto N\Big(0,\frac{\lambda(t)}{\Hb(t)}\Big),
+\]
+since $E(k_n)/(n\Delta_n)\pto\Hb(t)>0$.
+
+\begin{why}
+The first factor tends to $1/\Hb(t)$ in probability (continuous mapping, using $\Hb(t)>0$), so the limiting variance is $\lambda(t)\Hb(t)/\Hb(t)^2=\lambda(t)/\Hb(t)$.
+\end{why}
+
+\noindent For the remainder terms, $\mu_n-\lambda(t)\eta_n=O(\Delta_n^2)$ by the expansions above, so
+\[
+\sqrt{n\Delta_n}\,B_n=O_P\big(n^{1/2}\Delta_n^{3/2}\big)\pto0
+\]
+by $n\Delta_n^3\to0$.
+
+\begin{why}
+$\displaystyle\sqrt{n\Delta_n}\,B_n=\sqrt{n\Delta_n}\cdot\frac{\mu_n-\lambda(t)\eta_n}{\Delta_n}\cdot\frac{n\Delta_n}{E(k_n)}=\sqrt{n\Delta_n}\cdot O(\Delta_n)\cdot O_P(1)$. This is the undersmoothing condition: the bias must vanish faster than the standard deviation. Note it is $n\Delta_n/E(k_n)=O_P(1)$ (exposure not too \emph{small}) that is needed here.
+\end{why}
+
+\noindent Also, using $E(k_n)-n\eta_n=O_P(\sqrt n\,\Delta_n)$,
+\[
+\sqrt{n\Delta_n}\,C_n=O_P\Big(\sqrt{n\Delta_n}\cdot\frac{\sqrt n\,\Delta_n}{n\Delta_n}\Big)=O_P\big(\sqrt{\Delta_n}\big)\to0.
+\]
+
+\begin{why}
+The exposure fluctuates on the scale $\sqrt n\,\Delta_n$, which is a factor $\sqrt{\Delta_n}$ smaller than the occurrence fluctuations on the scale $\sqrt{n\Delta_n}$. So randomness in the exposure is asymptotically negligible.
+\end{why}
+
+\noindent Hence, by Slutsky, $\sqrt{n\Delta_n}\,\big(\hat\lambda_{k_n}-\lambda(t)\big)$ has the stated limit.
+\end{proof}
+
+\end{document}
