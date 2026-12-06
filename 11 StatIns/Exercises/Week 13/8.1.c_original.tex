@@ -1,0 +1,98 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bbm}
+
+\title{Practical 8.1 (c): Plug-in variance and pointwise confidence intervals for the Aalen--Johansen estimator}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\subsection*{(c) Plug-in variance estimator and pointwise confidence intervals}
+
+Fix the initial state $1$ and a target state $k$. By Theorems 8.5 and 8.6,
+\[
+  \sqrt{n}\,\bigl(\mathbbm{p}^{(n)}(0,t) - p(0,t)\bigr) \xrightarrow{d} \gamma(0,t)
+  = \int_0^t p(0,u-)\,\zeta(\mathrm{d}u)\,p(u,t),
+  \qquad \zeta_{jj} = -\sum_{l \neq j} \zeta_{jl}.
+\]
+
+\paragraph{Step 1: The $(1,k)$ entry.}
+Writing out the matrix product, splitting the inner sum into the terms $l \neq j$
+and the term $l = j$, and then inserting the convention
+$\zeta_{jj} = -\sum_{l \neq j} \zeta_{jl}$,
+\begin{align*}
+  \gamma_{1k}(0,t)
+  &= \sum_{j} \sum_{l} \int_0^t p_{1j}(0,u-)\,\zeta_{jl}(\mathrm{d}u)\,p_{lk}(u,t) \\
+  &= \sum_{j} \sum_{l \neq j} \int_0^t p_{1j}(0,u-)\,\zeta_{jl}(\mathrm{d}u)\,p_{lk}(u,t)
+     + \sum_{j} \int_0^t p_{1j}(0,u-)\,\zeta_{jj}(\mathrm{d}u)\,p_{jk}(u,t) \\
+  &= \sum_{j} \sum_{l \neq j} \int_0^t p_{1j}(0,u-)\,\zeta_{jl}(\mathrm{d}u)\,p_{lk}(u,t)
+     - \sum_{j} \sum_{l \neq j} \int_0^t p_{1j}(0,u-)\,\zeta_{jl}(\mathrm{d}u)\,p_{jk}(u,t) \\
+  &= \sum_{j} \sum_{l \neq j} \int_0^t p_{1j}(0,u-)\,
+     \bigl[p_{lk}(u,t) - p_{jk}(u,t)\bigr]\,\zeta_{jl}(\mathrm{d}u).
+\end{align*}
+
+\paragraph{Step 2: Second-moment identity.}
+For each individual,
+\[
+  M^i_{jl}(t) = N^i_{jl}(t \wedge R^i)
+  - \int_0^t 1_{(Z^i_{s-} = j)}\,1_{(s \le R^i)}\,q_{jl}(\mathrm{d}s)
+\]
+is a martingale with
+$\mathbb{E}\bigl[M^i_{jl}(t)^2\bigr] = \int_0^t p^c_j(s)\,q_{jl}(\mathrm{d}s)$,
+and $M^i_{jl}$, $M^i_{j'l'}$ are orthogonal for $(j,l) \neq (j',l')$ since no two
+transitions happen at the same time. Linearising,
+\[
+  \sqrt{n}\,\bigl(\mathfrak{q}^{(n)}_{jl}(t) - q_{jl}(t)\bigr)
+  \approx \frac{1}{\sqrt{n}} \sum_{i=1}^n \int_0^t \frac{1}{p^c_j(s)}\,M^i_{jl}(\mathrm{d}s),
+\]
+so the limits $\zeta_{jl}$ are centred, have uncorrelated increments, are mutually
+uncorrelated across transitions, and for deterministic $f$
+\[
+  \mathbb{E}\Bigl[\Bigl(\int_0^t f(u)\,\zeta_{jl}(\mathrm{d}u)\Bigr)^2\Bigr]
+  = \int_0^t f(u)^2\,\frac{q_{jl}(\mathrm{d}u)}{p^c_j(u)}.
+\]
+
+\paragraph{Step 3: Asymptotic variance.}
+Applying the identity to each term in Step 1,
+\[
+  \sigma^2_{1k}(t) = \operatorname{Var}\bigl(\gamma_{1k}(0,t)\bigr)
+  = \sum_{j} \sum_{l \neq j} \int_0^t p_{1j}(0,u-)^2\,
+    \bigl[p_{lk}(u,t) - p_{jk}(u,t)\bigr]^2\,
+    \frac{q_{jl}(\mathrm{d}u)}{p^c_j(u)}.
+\]
+
+\paragraph{Step 4: Plug-in estimator.}
+Replace $p \to \mathbbm{p}^{(n)}$, $q_{jl}(\mathrm{d}u) \to \mathfrak{q}^{(n)}_{jl}(\mathrm{d}u)$ and
+$p^c_j(u) \to \mathbb{I}^{(n)}_j(u-)$. Since $\mathfrak{q}^{(n)}$ only jumps at the observed
+transition times $u_1 < u_2 < \dots$, the integral becomes a sum:
+\[
+  \hat\sigma^2_{1k}(t)
+  = \sum_{u_i \le t} \sum_{j} \sum_{l \neq j}
+    \mathbbm{p}^{(n)}_{1j}(0,u_i-)^2\,
+    \bigl[\mathbbm{p}^{(n)}_{lk}(u_i,t) - \mathbbm{p}^{(n)}_{jk}(u_i,t)\bigr]^2\,
+    \frac{\Delta \mathfrak{q}^{(n)}_{jl}(u_i)}{\mathbb{I}^{(n)}_j(u_i-)},
+\]
+with empirical zero-risk contributions ($\mathbb{I}^{(n)}_j(u_i-) = 0$) set to zero.
+Since $\Delta\mathfrak{q}^{(n)}_{jl} = \Delta\mathbb{N}^{(n)}_{jl} / \mathbb{I}^{(n)}_j(u_i-)$, the last
+factor equals $\Delta\mathbb{N}^{(n)}_{jl}(u_i) / \mathbb{I}^{(n)}_j(u_i-)^2$.
+
+Here $\mathbbm{p}^{(n)}(u_i,t) = \prod_{u_i < u_m \le t} \bigl(\mathrm{Id} + \Delta\mathfrak{q}^{(n)}(u_m)\bigr)$
+is computed by the backward recursion
+\[
+  \mathbbm{p}^{(n)}(u_m,t) = \mathrm{Id} \ \text{ for the last } u_m \le t, \qquad
+  \mathbbm{p}^{(n)}(u_{i-1},t) = \bigl(\mathrm{Id} + \Delta\mathfrak{q}^{(n)}(u_i)\bigr)\,\mathbbm{p}^{(n)}(u_i,t).
+\]
+
+\paragraph{Confidence interval.}
+For $0 < t < \tau$ with positive observed risk, a pointwise asymptotic $95\%$
+confidence interval for $p_{1k}(0,t)$ is
+\[
+  \mathbbm{p}^{(n)}_{1k}(0,t) \;\pm\; 1.96\,\sqrt{\frac{\hat\sigma^2_{1k}(t)}{n}}.
+\]
+
+\end{document}
