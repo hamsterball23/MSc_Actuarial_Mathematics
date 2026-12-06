@@ -1,0 +1,331 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bbm}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\pc}{p^{\mathrm{c}}}
+\newcommand{\AJ}{\mathbbm{p}^{(n)}}
+\newcommand{\NA}{\mathfrak{q}^{(n)}}
+\newcommand{\In}{\mathbb{I}^{(n)}}
+\newcommand{\Nn}{\mathbb{N}^{(n)}}
+\newcommand{\U}{\mathbb{U}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Practical 8.1 (c): Plug-in variance and pointwise confidence intervals for the Aalen--Johansen estimator}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\subsection*{(c) Plug-in variance estimator and pointwise confidence intervals}
+
+\paragraph{Goal and roadmap.}
+Fix the initial state $1$ and a target state $k$ (in the exercise $k=3$). By Theorem 8.6,
+\[
+  \sqrt{n}\,\bigl(\AJ_{1k}(0,t) - p_{1k}(0,t)\bigr) \xrightarrow{d} \gamma_{1k}(0,t),
+\]
+a centred Gaussian variable. If we can compute $\sigma^2_{1k}(t) := \Var\bigl(\gamma_{1k}(0,t)\bigr)$
+and estimate it consistently, Slutsky gives a confidence interval. The notes compute the
+variance of the \emph{Nelson--Aalen} limit (Proposition 8.4) but stop short of the
+Aalen--Johansen limit (see the discussion after Remark 8.4); the derivation below extends
+Proposition 8.4 to $\gamma$. The plan:
+\begin{enumerate}
+  \item Write $\gamma_{1k}(0,t)$ as a sum over transitions $j \to l$ of integrals of
+        \emph{deterministic} functions against the Nelson--Aalen limits $\zeta_{jl}$.
+  \item Write each $\zeta_{jl}$ as an integral against the limit $\U_{jl}$ of a martingale
+        (as in the proof of Proposition 8.4).
+  \item Second-moment identity: the $\U_{jl}$ have orthogonal increments with variance
+        measure $\nu_{jl}$ given in Step~4(a), and are uncorrelated across transitions.
+  \item Combine 1--3 to get $\sigma^2_{1k}(t)$.
+  \item Plug in the estimators, turn the integral into a sum, and build the interval.
+\end{enumerate}
+
+\paragraph{Standing assumptions.}
+$Z$ is Markov with constant rates, so $q_{jl}(t) = \mu_{jl} t$ is absolutely continuous
+(Proposition 8.4 applies and no jump correction as in Remark 8.4 is needed); censoring
+$R \sim \mathrm{Unif}(0,\tau)$ is independent of $Z$ (entirely random); bounded rates on a
+finite horizon give $\E[N_{jl}(t)^2] < \infty$; and $0 < t \le \theta < \tau$.
+See the final remark for a caveat regarding (8.6).
+
+%-------------------------------------------------------------------------------
+\paragraph{Step 1: The Aalen--Johansen limit.}
+Theorems 8.5 and 8.6 (with the time arguments $0$ and $t$) give
+\[
+  \gamma(0,t) = \int_0^t p(0,u-)\,\zeta(\dd u)\,p(u,t),
+\]
+where $\zeta$ is the matrix of Nelson--Aalen limits with off-diagonal entries $\zeta_{jl}$ and
+diagonal entries
+\[
+  \zeta_{jj} = -\sum_{l \neq j} \zeta_{jl}.
+\]
+The diagonal convention is inherited from the estimator: $\NA_{jj} = -\sum_{l\neq j}\NA_{jl}$
+holds for every $n$, so $\sqrt{n}(\NA_{jj} - q_{jj}) = -\sum_{l\neq j}\sqrt{n}(\NA_{jl}-q_{jl})$
+exactly, and this fixed linear combination passes to the limit by the continuous mapping
+theorem.
+
+Since $\zeta$ is not of bounded variation, the integral is defined by integration by parts
+(Theorem 8.6). The integrands $u \mapsto p(0,u-)$ and $u \mapsto p(u,t)$ are deterministic and
+of bounded variation, so this integral agrees with the $L^2$ (Wiener) integral, that is, the
+$L^2$-limit of integrals of step functions. That is what lets us use an isometry in Step 4.
+
+%-------------------------------------------------------------------------------
+\paragraph{Step 2: The $(1,k)$ entry.}
+Write out the matrix product, split the inner sum into the terms $l \neq j$ and the term
+$l = j$, and insert $\zeta_{jj} = -\sum_{l \neq j} \zeta_{jl}$:
+\begin{align*}
+  \gamma_{1k}(0,t)
+  &= \sum_{j} \sum_{l} \int_0^t p_{1j}(0,u-)\,\zeta_{jl}(\dd u)\,p_{lk}(u,t) \\
+  &= \sum_{j} \sum_{l \neq j} \int_0^t p_{1j}(0,u-)\,\zeta_{jl}(\dd u)\,p_{lk}(u,t)
+     + \sum_{j} \int_0^t p_{1j}(0,u-)\,\zeta_{jj}(\dd u)\,p_{jk}(u,t) \\
+  &= \sum_{j} \sum_{l \neq j} \int_0^t p_{1j}(0,u-)\,\zeta_{jl}(\dd u)\,p_{lk}(u,t)
+     - \sum_{j} \sum_{l \neq j} \int_0^t p_{1j}(0,u-)\,\zeta_{jl}(\dd u)\,p_{jk}(u,t) \\
+  &= \sum_{j} \sum_{l \neq j} \int_0^t g^{(t)}_{jl}(u)\,\zeta_{jl}(\dd u),
+\end{align*}
+with the deterministic weight
+\begin{equation}\label{eq:g}
+  g^{(t)}_{jl}(u) := p_{1j}(0,u-)\,\bigl[p_{lk}(u,t) - p_{jk}(u,t)\bigr], \qquad 0 < u \le t.
+\end{equation}
+
+\emph{Interpretation.} $g^{(t)}_{jl}(u)$ is the effect on $p_{1k}(0,t)$ of one extra
+$j \to l$ transition at time $u$. To be affected you must be in $j$ just before $u$
+(probability $p_{1j}(0,u-)$). The jump then moves you from $j$ to $l$, which changes your
+probability of being in $k$ at time $t$ from $p_{jk}(u,t)$ to $p_{lk}(u,t)$. So the error in
+estimating $q_{jl}$ near $u$ reaches $\AJ_{1k}(0,t)$ only through this weight. Note that
+every transition matters, not only those into $k$.
+
+\emph{The model in the exercise.} With states $1,2$ transient, $3$ absorbing and $k=3$, the
+transitions are $1\to2$, $1\to3$, $2\to1$, $2\to3$, and $p_{33}(u,t) = 1$. Hence
+\begin{align*}
+  g^{(t)}_{12}(u) &= p_{11}(0,u-)\,\bigl[p_{23}(u,t) - p_{13}(u,t)\bigr], &
+  g^{(t)}_{13}(u) &= p_{11}(0,u-)\,\bigl[1 - p_{13}(u,t)\bigr], \\
+  g^{(t)}_{21}(u) &= p_{12}(0,u-)\,\bigl[p_{13}(u,t) - p_{23}(u,t)\bigr], &
+  g^{(t)}_{23}(u) &= p_{12}(0,u-)\,\bigl[1 - p_{23}(u,t)\bigr].
+\end{align*}
+For example, a jump into the absorbing state $3$ raises the probability of ending in $3$ to $1$.
+
+%-------------------------------------------------------------------------------
+\paragraph{Step 3: Martingale representation of $\zeta_{jl}$.}
+As in the proof of Proposition 8.4, define for each individual
+\[
+  U^i_{jl}(t) = N^i_{jl}(t \wedge R^i)
+  - \int_0^t 1_{(Z^i_{s-} = j)}\,1_{(s \le R^i)}\,\mu_{jl}(s)\,\dd s .
+\]
+Since $N^i_{jl}(t\wedge R^i) = \int_0^t 1_{(s \le R^i)}\,N^i_{jl}(\dd s)$ by (8.3), and $R^i$ is
+independent of $Z^i$, the Doob--Meyer decomposition (8.2) shows that $U^i_{jl}$ is a centred,
+square-integrable martingale with respect to $\mathcal{F}_t = \sigma(Z^i_s, s \le t) \vee \sigma(R^i)$.
+Its intensity is $\lambda^i_{jl}(s) = 1_{(Z^i_{s-}=j)}1_{(s\le R^i)}\mu_{jl}(s)$. (This is
+where independent censoring is used.)
+
+Summing over individuals,
+\[
+  \U^{(n)}_{jl}(t) := \frac{1}{\sqrt{n}}\sum_{i=1}^n U^i_{jl}(t)
+  = \xi^{(n)}_{jl}(t) - \int_0^t \xi^{(n)}_j(s-)\,q_{jl}(\dd s)
+  \xrightarrow{d} \U_{jl}(t) := \xi_{jl}(t) - \int_0^t \xi_j(s-)\,q_{jl}(\dd s),
+\]
+jointly in all $(j,l)$, by Theorem 8.4 and the continuous mapping theorem (Theorem 1.14).
+Integrating $1/\pc_j(s-)$ against $\U_{jl}$ and comparing with (8.12):
+\[
+  \int_0^t \frac{\U_{jl}(\dd s)}{\pc_j(s-)}
+  = \int_0^t \frac{\xi_{jl}(\dd s)}{\pc_j(s-)} - \int_0^t \frac{\xi_j(s-)}{\pc_j(s-)}\,q_{jl}(\dd s)
+  = \zeta_{jl}(t).
+\]
+So $\zeta_{jl}(\dd u) = \U_{jl}(\dd u)/\pc_j(u-)$, and Step 2 becomes
+\begin{equation}\label{eq:gammaU}
+  \gamma_{1k}(0,t) = \sum_j \sum_{l\neq j} \int_0^t f^{(t)}_{jl}(u)\,\U_{jl}(\dd u),
+  \qquad
+  f^{(t)}_{jl}(u) := \frac{g^{(t)}_{jl}(u)}{\pc_j(u-)} .
+\end{equation}
+All randomness now sits in the integrators $\U_{jl}$, which are limits of martingales. The
+integrands are deterministic. This makes the variance computable.
+
+%-------------------------------------------------------------------------------
+\paragraph{Step 4: Second-moment identity.}
+\emph{Claim.} The processes $(\U_{jl})_{j \neq l}$ are centred Gaussian, and for
+$0 \le a < b \le \theta$:
+\begin{enumerate}
+  \item[(a)] $\E\bigl[(\U_{jl}(b) - \U_{jl}(a))^2\bigr] = \nu_{jl}((a,b])$, where
+        $\nu_{jl}(\dd s) := \pc_j(s-)\,q_{jl}(\dd s) = \pc_{jl}(\dd s)$;
+  \item[(b)] increments of $\U_{jl}$ over disjoint intervals are uncorrelated;
+  \item[(c)] $\Cov\bigl(\U_{jl}(s), \U_{j'l'}(t)\bigr) = 0$ for all $s,t$ whenever
+        $(j,l) \neq (j',l')$.
+\end{enumerate}
+
+\emph{Proof.} $\U^{(n)}$ is $n^{-1/2}$ times a sum of iid centred processes. Hence
+$\Cov(\U^{(n)}_{jl}(s), \U^{(n)}_{j'l'}(t)) = \Cov(U^1_{jl}(s), U^1_{j'l'}(t))$ for every $n$,
+and the Gaussian limit inherits this covariance (as in the proof of Proposition 8.4). It
+therefore suffices to check (a)--(c) for a single replicate. We drop the index $i$.
+
+(a) Corollary 8.2 with intensity $\lambda_{jl}$ gives
+\[
+  \E\bigl[(U_{jl}(b) - U_{jl}(a))^2\bigr]
+  = \int_a^b \E[\lambda_{jl}(s)]\,\dd s
+  = \int_a^b \P(Z_{s-} = j,\, s \le R)\,\mu_{jl}(s)\,\dd s
+  = \int_a^b \pc_j(s-)\,q_{jl}(\dd s),
+\]
+which is (8.16).
+
+(b) This is Corollary 8.3.
+
+(c) This step is not in the notes. Write $U_a = U_{jl}$ and $U_b = U_{j'l'}$. The
+compensators are continuous, so the jumps of $U_a, U_b$ are those of $N_{jl}(\cdot\wedge R)$
+and $N_{j'l'}(\cdot\wedge R)$. Integration by parts for finite-variation processes gives
+\[
+  U_a(t)\,U_b(t) = \int_0^t U_a(s-)\,U_b(\dd s) + \int_0^t U_b(s-)\,U_a(\dd s)
+  + \sum_{s \le t} \Delta N_{jl}(s \wedge R)\,\Delta N_{j'l'}(s \wedge R).
+\]
+A single path cannot make two different transitions at the same time, so the last sum is
+identically zero. Hence $U_aU_b$ is a martingale started at $0$ (local martingale plus
+square-integrability, as in Lemma 8.2), and $\E[U_a(t)U_b(t)] = 0$. For $s \le t$, the tower
+property gives
+$\E[U_a(t)U_b(s)] = \E\bigl[\E[U_a(t)\mid\mathcal{F}_s]\,U_b(s)\bigr] = \E[U_a(s)U_b(s)] = 0$,
+and the case $s > t$ is symmetric. Note that this also covers transitions out of
+\emph{different} states (e.g.\ $1\to2$ and $2\to3$): they happen on the same path, but never
+at the same time. \hfill$\square$
+
+Since the $\U_{jl}$ are jointly Gaussian (Theorem 8.4), (c) even makes them independent.
+
+\emph{Isometry.} For a deterministic step function $f = \sum_r a_r 1_{I_r}$ on disjoint
+intervals, (a) and (b) give
+$\Var\bigl(\int f\,\dd\U_{jl}\bigr) = \sum_r a_r^2\,\nu_{jl}(I_r) = \int f^2\,\dd\nu_{jl}$.
+By $L^2$-approximation the same holds for every deterministic $f \in L^2(\nu_{jl})$. Similarly,
+(c) and bilinearity give $\Cov\bigl(\int f\,\dd\U_{jl}, \int h\,\dd\U_{j'l'}\bigr) = 0$ for
+$(j,l)\neq(j',l')$. In terms of $\zeta_{jl}(\dd u) = \U_{jl}(\dd u)/\pc_j(u-)$ this is the
+\emph{second-moment identity}: for deterministic $g$,
+\begin{equation}\label{eq:smi}
+  \E\Bigl[\Bigl(\int_0^t g(u)\,\zeta_{jl}(\dd u)\Bigr)^2\Bigr]
+  = \int_0^t \frac{g(u)^2}{\pc_j(u-)^2}\,\nu_{jl}(\dd u)
+  = \int_0^t g(u)^2\,\frac{q_{jl}(\dd u)}{\pc_j(u-)} .
+\end{equation}
+Sanity check: $g \equiv 1$ recovers $\Var(\zeta_{jl}(t)) = V_{jl}(t)$ from Proposition 8.4.
+
+%-------------------------------------------------------------------------------
+\paragraph{Step 5: Asymptotic variance.}
+Apply the isometry to \eqref{eq:gammaU}. All cross terms between different transitions vanish
+by (c), and each diagonal term is given by \eqref{eq:smi} with $g = g^{(t)}_{jl}$:
+\begin{equation}\label{eq:sigma}
+  \boxed{\;
+  \sigma^2_{1k}(t) = \Var\bigl(\gamma_{1k}(0,t)\bigr)
+  = \sum_{j} \sum_{l \neq j} \int_0^t p_{1j}(0,u-)^2\,
+    \bigl[p_{lk}(u,t) - p_{jk}(u,t)\bigr]^2\,
+    \frac{q_{jl}(\dd u)}{\pc_j(u-)} . \;}
+\end{equation}
+
+\emph{The model in the exercise.} With $Z_0 = 1$ and $R \perp Z$,
+$\pc_j(u-) = p_{1j}(0,u)\,\P(R \ge u) = p_{1j}(0,u)(1 - u/\tau)$ (everything is continuous in
+$u$). Since $q_{jl}(\dd u) = \mu_{jl}\,\dd u$, \eqref{eq:sigma} simplifies to
+\[
+  \sigma^2_{13}(t) = \sum_{(j,l)} \mu_{jl} \int_0^t
+    \frac{p_{1j}(0,u)\,\bigl[p_{l3}(u,t) - p_{j3}(u,t)\bigr]^2}{1 - u/\tau}\,\dd u,
+  \qquad (j,l) \in \{(1,2),(1,3),(2,1),(2,3)\},
+\]
+which can be evaluated with $p(u,t) = \exp((t-u)G)$ and numerical integration. This gives an
+exact benchmark for the plug-in estimator. The factor $1/(1-u/\tau)$ shows how the variance
+grows as fewer individuals remain under observation.
+
+Note that $\sigma^2_{1k}(t)$ is \emph{not} the value at $t$ of a single cumulative process:
+the weight $p(u,t)$ depends on $t$, so the integral must be recomputed for each $t$. This is
+unlike the Nelson--Aalen case $V_{jl}(t)$.
+
+%-------------------------------------------------------------------------------
+\paragraph{Step 6: Plug-in estimator.}
+Replace every unknown in \eqref{eq:sigma} by its estimator:
+\[
+  p \to \AJ, \qquad
+  q_{jl}(\dd u) \to \NA_{jl}(\dd u), \qquad
+  \pc_j(u-) \to \In_j(u-).
+\]
+Theorem 8.1 (uniform a.s.\ consistency of $\NA$ and $\AJ$ on $[0,\theta]$) and
+Proposition 8.3 (uniform consistency of $\In_j$) make each ingredient consistent. Consistency
+of the resulting $\hat\sigma^2_{1k}(t)$ then follows as in Proposition 8.5. The only new
+feature is the extra bounded weight $g^{(t)}_{jl}$, whose plug-in version converges uniformly.
+(Because $q$ is continuous, $\AJ(0,u-)$ and $\AJ(0,u)$ have the same limit.)
+
+Since $\NA$ only jumps at the observed transition times $u_1 < u_2 < \dots$, the integral
+becomes a sum:
+\begin{equation}\label{eq:sigmahat}
+  \hat\sigma^2_{1k}(t)
+  = \sum_{u_i \le t} \sum_{j} \sum_{l \neq j}
+    \AJ_{1j}(0,u_i-)^2\,
+    \bigl[\AJ_{lk}(u_i,t) - \AJ_{jk}(u_i,t)\bigr]^2\,
+    \frac{\Delta \NA_{jl}(u_i)}{\In_j(u_i-)},
+\end{equation}
+with empirical zero-risk contributions ($\In_j(u_i-) = 0$) set to zero. Since
+\[
+  \frac{\Delta \NA_{jl}(u_i)}{\In_j(u_i-)} = \frac{\Delta\Nn_{jl}(u_i)}{\In_j(u_i-)^2},
+\]
+the last factor is exactly the increment of $\mathbb{V}^{(n)}_{jl}$ from Proposition 8.5,
+now weighted by the squared influence $g^{(t)}_{jl}(u_i)^2$.
+
+\emph{Count form.} Let $Y_j(u) = n\,\In_j(u-)$ be the number of individuals observed in $j$
+just before $u$, and $d_{jl}(u) = n\,\Delta\Nn_{jl}(u)$ the number of observed $j\to l$
+transitions at $u$. Then the factors of $n$ cancel and
+\[
+  \frac{\hat\sigma^2_{1k}(t)}{n}
+  = \sum_{u_i \le t} \sum_{j} \sum_{l \neq j}
+    \AJ_{1j}(0,u_i-)^2\,
+    \bigl[\AJ_{lk}(u_i,t) - \AJ_{jk}(u_i,t)\bigr]^2\,
+    \frac{d_{jl}(u_i)}{Y_j(u_i)^2},
+\]
+which is the squared standard error of $\AJ_{1k}(0,t)$.
+
+\emph{Computing the two factors.} $\AJ_{1j}(0,u_i-)$ is row $1$ of the forward product
+$\prod_{u_m < u_i}(\mathrm{Id} + \Delta\NA(u_m))$. For $\AJ(u_i,t) = \prod_{u_i < u_m \le t}
+(\mathrm{Id} + \Delta\NA(u_m))$, which excludes the jump at $u_i$ itself, we only need its
+column $k$. Because the matrices do not commute, we compute it by a backward recursion from
+$t$:
+\[
+  \AJ(u_M,t) = \mathrm{Id} \ \text{ for the last } u_M \le t, \qquad
+  \AJ(u_{i-1},t) = \bigl(\mathrm{Id} + \Delta\NA(u_i)\bigr)\,\AJ(u_i,t).
+\]
+This costs $O(MK^2)$ per $t$ and must be redone for each $t$ on the grid (see the end of
+Step 5).
+
+%-------------------------------------------------------------------------------
+\paragraph{Step 7: Confidence interval.}
+If $\sigma^2_{1k}(t) > 0$, then $\hat\sigma^2_{1k}(t) \to \sigma^2_{1k}(t)$, Theorem 8.6 and
+Slutsky's lemma give
+$\sqrt{n}\,\bigl(\AJ_{1k}(0,t) - p_{1k}(0,t)\bigr)/\hat\sigma_{1k}(t) \xrightarrow{d} N(0,1)$.
+Hence, for $0 < t < \tau$ with positive observed risk, a pointwise asymptotic $95\%$
+confidence interval for $p_{1k}(0,t)$ is
+\[
+  \AJ_{1k}(0,t) \;\pm\; 1.96\,\sqrt{\frac{\hat\sigma^2_{1k}(t)}{n}} .
+\]
+The interval may extend outside $[0,1]$ for $t$ near $0$. One can truncate it, or build it on
+a transformed scale (e.g.\ $\log(-\log)$ or logit) via the delta method. Both are optional
+refinements.
+
+%-------------------------------------------------------------------------------
+\begin{remark}[Sanity check: the survival model]
+With two states ($1$ alive, $2$ dead) and $k=2$, only $(j,l) = (1,2)$ contributes:
+$p_{11}(0,u-) = S(u-)$, $p_{22}(u,t) = 1$ and $p_{12}(u,t) = 1 - S(t)/S(u)$. Formula
+\eqref{eq:sigma} becomes
+$\sigma^2(t) = S(t)^2 \int_0^t \frac{S(u-)^2}{S(u)^2}\frac{\Lambda(\dd u)}{\pc(u-)}
+= S(t)^2 \int_0^t \frac{\Lambda(\dd u)}{\pc(u-)}$, the Kaplan--Meier asymptotic variance
+(cf.\ Theorem 7.5 and (8.14)). The plug-in gives
+$\hat S(t)^2 \sum_{u_i \le t} d_i/(Y_i - d_i)^2$, which is asymptotically equivalent to
+Greenwood's $\hat S(t)^2 \sum_{u_i \le t} d_i/\bigl(Y_i(Y_i - d_i)\bigr)$ (the ratio of the
+summands is $Y_i/(Y_i - d_i) \to 1$).
+\end{remark}
+
+\begin{remark}[A caveat on (8.6)]
+Theorems 8.5 and 8.6 assume $\inf_{0\le t\le\theta} \P(Z_t = j) > 0$ for all $j$, which
+fails here near $t = 0$: everyone starts in state $1$, so $\P(Z_t = 2) \to 0$ as $t \downarrow 0$.
+The variance formula itself is still finite, because the small denominator is cancelled by
+the weight:
+$p_{12}(0,u-)^2/\pc_2(u-) = p_{12}(0,u)/(1 - u/\tau)$, which is bounded. So the result holds,
+but strictly speaking under weaker conditions than those stated in the notes (e.g.\ the
+martingale approach of Andersen et al.\ (1993), Section IV.4). Condition (8.6) is a crude
+sufficient condition, as the notes say.
+\end{remark}
+
+\end{document}
