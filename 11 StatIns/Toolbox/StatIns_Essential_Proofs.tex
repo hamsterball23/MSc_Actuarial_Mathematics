@@ -1,0 +1,364 @@
+\documentclass[10pt,a4paper]{article}
+\newcommand{\doctitle}{StatIns -- Essential theorems}
+\input{statins_preamble}
+\newcommand{\thm}[4]{%
+\par\medskip\noindent\textbf{#1}\ \ #3\hfill{\footnotesize p.\,#2}\par\nopagebreak\smallskip
+\noindent\begin{minipage}{\linewidth}\leftskip=1em #4\end{minipage}\par\smallskip
+\noindent{\color{gray!40}\rule{\linewidth}{0.3pt}}}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Statistics for Insurance -- Essential Theorems}\\[3pt]
+{\normalsize The results you cite in the exam, stated as in the notes (24 Nov 2026 version, printed pages)}
+\end{center}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Chapter 1 -- Probability tools}
+
+\subsection*{Finite dimensions}
+
+\thm{Lemma 1.2}{4}{Relation between types of convergence}{
+(1) $Z_n\asto Z\Rightarrow Z_n\pto Z$. (2) $Z_n\pto Z\Rightarrow Z_n\dto Z$. (3) For a constant $c$: $Z_n\pto c\iff Z_n\dto c$.}
+
+\thm{Corollary 1.1}{3}{Borel--Cantelli criterion for a.s.\ convergence}{
+If $\sum_{n\ge1}\pr(\|Z_n-Z\|>\varepsilon)<\infty$ for every $\varepsilon>0$, then $Z_n\asto Z$.}
+
+\thm{Remark 1.1, eq.\ (1.1)}{6}{Chebyshev/Markov inequality}{
+For $\varphi\ge0$ non-decreasing with $\varphi(\varepsilon)>0$: $\pr(|Z|>\varepsilon)\le\E\varphi(|Z|)/\varphi(\varepsilon)$. In particular $\pr(|Z-\E Z|>\varepsilon)\le\Var(Z)/\varepsilon^2$.}
+
+\thm{Theorem 1.2}{6}{Strong law of large numbers}{
+$(Z_n)$ iid with $\E|Z_1|<\infty$ $\Rightarrow$ $\frac1n\sum_{i=1}^nZ_i\asto\E Z_1$.}
+
+\thm{Theorem 1.4}{9}{Continuous mapping theorem}{
+$g:\R^p\to\R^q$ continuous. Then $Z_n\to Z$ a.s./in probability/in distribution implies $g(Z_n)\to g(Z)$ in the same mode.}
+
+\thm{Lemma 1.3}{10}{Slutsky's lemma}{
+$Z_n\dto Z$ and $W_n\dto c$ (constant) $\Rightarrow$ $(Z_n,W_n)\dto(Z,c)$.}
+
+\thm{Exercise 1.6}{60}{Main term plus vanishing remainder}{
+$Z_n\dto Z$ and $\|Z_n-W_n\|\pto0$ $\Rightarrow$ $W_n\dto Z$.}
+
+\thm{Theorem 1.5}{10}{Weak convergence by approximation}{
+If $Y_n^{(k)}\dto Y^{(k)}$ as $n\to\infty$ for each $k$, $Y^{(k)}\dto Z$ as $k\to\infty$, and
+$\lim_{k\to\infty}\limsup_{n\to\infty}\pr\big(d(Y_n^{(k)},Z_n)>\varepsilon\big)=0$ for every $\varepsilon>0$, then $Z_n\dto Z$.}
+
+\thm{Definition 1.4, Examples 1.4--1.5}{11--12}{Stochastic order symbols}{
+$X_n=\OP(a_n)$: for all $\varepsilon$ there is $M$ with $\sup_n\pr(\|X_n\|>Ma_n)<\varepsilon$. $X_n=\oP(a_n)$: $X_n/a_n\pto0$.
+$Z_n\dto Z\Rightarrow Z_n=\OP(1)$; $\OP(1)\oP(1)=\oP(1)$; if $Z_n=\OP(a_n)$ and $W_n=\oP(\|Z_n\|)$, then $W_n=\oP(a_n)$.}
+
+\thm{Theorem 1.6}{12}{Laplace's multivariate CLT}{
+$(Z_n)$ iid in $\R^p$ with $\E\|Z_1\|^2<\infty$ $\Rightarrow$ $\sqrt n\big(\frac1n\sum_{i=1}^nZ_i-\E Z_1\big)\dto N(0,\Var Z_1)$.}
+
+\thm{Theorem 1.7}{13}{Lindeberg's multivariate CLT}{
+Triangular array $(Z_{nm})_{m\le n}$, row-wise independent, $\E Z_{nm}=0$, $\E\|Z_{nm}\|^2<\infty$, $\sum_{m=1}^n\Var(Z_{nm})\to\Sigma$, and for all $c>0$
+\[\textstyle\sum_{m=1}^n\E\big[\|Z_{nm}\|^2;\ \|Z_{nm}\|>c\big]\to0 .\]
+Then $\sum_{m=1}^nZ_{nm}\dto N(0,\Sigma)$.}
+
+\thm{Lemma 1.4}{15}{Lyapounov's condition}{
+If $\sum_{m=1}^n\E\|Z_{nm}\|^\alpha\to0$ for some $\alpha>2$, then Lindeberg's condition holds.}
+
+\thm{Theorem 1.10}{17}{$\delta$-method}{
+$a_n\to\infty$, $h$ differentiable at $c$. If $a_n(T_n-c)\dto Z$, then $a_n(h(T_n)-h(c))\dto\nabla h(c)^\top Z$.}
+
+\subsection*{Empirical quantities}
+
+\thm{Theorem 1.8}{16}{Glivenko--Cantelli}{
+$(Z_n)$ iid with cdf $F$ $\Rightarrow$ $\sup_{t\in\R}|\Fn(t)-F(t)|\asto0$.}
+
+\thm{Lemma 1.5}{16}{Abstract Glivenko--Cantelli}{
+$T:\R\to\R$ non-decreasing, bounded, c\`adl\`ag; $T^{(n)}$ random non-decreasing c\`adl\`ag with $T^{(n)}(x)\asto T(x)$ and $T^{(n)}(x-)\asto T(x-)$ for all $x$, and $T^{(n)}(\pm\infty)\asto T(\pm\infty)$. Then $\sup_x|T^{(n)}(x)-T(x)|\asto0$.}
+
+\thm{Proposition 1.1}{18}{Empirical variance}{
+$\E Z^4<\infty$, central moments $\mu^{(k)}$: $\hat\sigma_n^2\asto\mu^{(2)}$ and $\sqrt n(\hat\sigma_n^2-\mu^{(2)})\dto N\big(0,\mu^{(4)}-(\mu^{(2)})^2\big)$.}
+
+\thm{Theorem 1.12}{21}{Empirical cumulative hazard}{
+For $F(t)<1$: $\Lambda^{(n)}(t)\asto\Lambda(t)$ and $\sqrt n(\Lambda^{(n)}(t)-\Lambda(t))\dto N\big(0,\frac{F(t)}{1-F(t)}\big)$.}
+
+\subsection*{Processes}
+
+\thm{Lemma 1.8}{27}{Stacking Lemma (marginal to joint weak convergence)}{
+$X_n\dto X$ in $\ell^\infty(T)$ and $Y_n\dto Y$ in $\ell^\infty(S)$ with $X,Y$ tight. If all joint fidis converge,
+$(X_n(t_1),\dots,X_n(t_k),Y_n(s_1),\dots,Y_n(s_l))\dto(X(t_1),\dots,Y(s_l))$, then $(X_n,Y_n)\dto(X,Y)$ in $\ell^\infty(T)\times\ell^\infty(S)$.}
+
+\thm{Theorem 1.14}{27}{Extended continuous mapping}{
+$g_n:\mathbb D_n\to\mathbb E$ with $g_n(x_n)\to g(x)$ whenever $x_n\to x$, $x_n\in\mathbb D_n$, $x\in\mathbb D_0$. If $X$ is tight with values in $\mathbb D_0$, then $X_n\to X$ a.s./in probability/in distribution implies $g_n(X_n)\to g(X)$ in the same mode.}
+
+\thm{Lemma 1.9}{28}{Slutsky for general random elements}{
+$X_n\dto X$ with $X$ tight and $Y_n\dto c$ (constant) $\Rightarrow$ $(X_n,Y_n)\dto(X,c)$.}
+
+\thm{Theorem 1.15}{28}{Dini's theorem for monotone processes}{
+Monotone processes converging marginally in probability to a \emph{continuous deterministic} $f$ converge uniformly in probability on compacts.}
+
+\thm{Definition 1.12}{28}{Hadamard differentiability}{
+$\phi:\mathbb D_\phi\subseteq\mathbb D\to\mathbb E$ is Hadamard differentiable at $\theta$ (tangentially to $\mathbb D_0$) if there is a continuous linear $\phi'_\theta$ with $\frac{\phi(\theta+t_nh_n)-\phi(\theta)}{t_n}\to\phi'_\theta(h)$ for all $t_n\to0$, $h_n\to h$ ($h\in\mathbb D_0$) with $\theta+t_nh_n\in\mathbb D_\phi$. Hadamard differentiable $\Rightarrow$ continuous (\rf{Remark 1.4}{29}).}
+
+\thm{Theorem 1.16}{29}{Chain rule}{
+$\phi$ Hadamard differentiable at $\theta$ tangentially to $\mathbb D_0$, $\psi$ at $\phi(\theta)$ tangentially to $\phi'_\theta(\mathbb D_0)$ $\Rightarrow$ $(\psi\circ\phi)'_\theta=\psi'_{\phi(\theta)}\circ\phi'_\theta$.}
+
+\thm{Proposition 1.2}{29}{Elementary Hadamard derivatives (on $\ell^\infty[0,\tau]$)}{
+(1) $\phi(F)=\int_0^\tau Fw\,dt$: $\phi'_F(h)=\int_0^\tau hw\,dt$. (2) $\Phi(F)(t)=\int_0^tF\,ds$: $\Phi'_F(h)(t)=\int_0^th\,ds$. (3) Ratios of such integrals: quotient rule.}
+
+\thm{Lemma 1.10}{31}{Inverses and compositions}{
+(1) Inverse map $F\mapsto F^{-1}$ on $[u_1,u_2]$ ($F$ $C^1$ with $f>0$ around the quantiles): $\phi'_F(h)=-(h/f)\circ F^{-1}$, tangentially to continuous $h$.
+(2) Pointwise map $\phi(F)=\varphi\circ F$ ($\varphi'$ bounded, uniformly continuous): $\phi'_F(h)=\varphi'(F)\,h$.
+(3) Composition $(F_1,F_2)\mapsto F_2\circ F_1$: derivative $h_2\circ F_1+F'_{2,F_1}(h_1)$.}
+
+\thm{Lemma 1.11}{34}{Hadamard differentiability of integrals}{
+$\psi\in C^2[0,M]$, $g(F_1,F_2)(\cdot)=\int_{(-\infty,\cdot]}\psi(F_1(s))\,dF_2(s)$ on $BV_M\times BV_M$ (sup norm). Then
+\[
+g'_{(F_1,F_2)}(h_1,h_2)(\cdot)=\Big[h_2(s)\psi(F_1(s))\Big]_{s=-\infty}^{s=\cdot}-\int_{(-\infty,\cdot]}h_2(s-)\,d\psi(F_1(s))+\int_{(-\infty,\cdot]}\psi'(F_1(s))h_1(s)\,dF_2(s).
+\]}
+
+\thm{Lemma 1.12}{36}{Product integral}{
+$\phi(F)=\prodi(1+dF)$ on $\{F\in BV_M[0,b]:F(0)=0\}$ is Hadamard differentiable tangentially to $\{h:h(0)=0\}$ with
+$\phi'_F(h)(\cdot)=\int_{(0,\cdot]}\phi(F)(0,u-)\,\phi(F)(u,\cdot]\,dh(u)$.}
+
+\thm{Lemma 1.13}{36}{Product integral, matrix version}{
+$\phi(F)(t,s]=\prodi_{(t,s]}(I+dF)$: $\phi'_F(h)(t,s]=\int_{(t,s]}\prodi_t^{u-}(I+dF)\,dh(u)\,\prodi_u^s(I+dF)$.}
+
+\thm{Theorem 1.17}{36}{Functional $\delta$-method}{
+$\phi$ Hadamard differentiable at $\theta$ tangentially to $\mathbb D_0$; $r_n(X_n-\theta)\dto X$ with $r_n\to\infty$ and $X$ tight with values in $\mathbb D_0$. Then $r_n(\phi(X_n)-\phi(\theta))\dto\phi'_\theta(X)$.}
+
+\thm{Theorem 1.19}{38}{Bracketing CLT (Donsker)}{
+$\mathcal F$ is $P$-Donsker if $J_{[\,]}(1,\mathcal F,L^2(P))=\int_0^1\sqrt{\log N_{[\,]}(\varepsilon,\mathcal F,L^2(P))}\,d\varepsilon<\infty$.
+(Polynomially many brackets, $N_{[\,]}\le C\varepsilon^{-k}$, suffice.)}
+
+\thm{Theorem 1.20}{38}{Bracketing CLT for changing classes}{
+$\mathcal F_n=\{f_{n,t}:t\in I\}$ with envelope $F_n$. If (1.6) $\E F_n^2=O(1)$; (1.7) $\E[F_n^2;F_n>\eta\sqrt n]\to0$; (1.8) $\sup_{|s-t|\le\delta_n}\E(f_{n,t}-f_{n,s})^2\to0$; (1.9) $\int_0^{\delta_n}\sqrt{\log N_{[\,]}(\varepsilon\|F_n\|,\mathcal F_n,L^2)}\,d\varepsilon\to0$ for all $\delta_n\to0$; and the covariances converge pointwise, then the empirical process indexed by $\mathcal F_n$ converges in $\ell^\infty(I)$ to a tight Gaussian process. (1.8) can be dropped if the partition can be chosen independently of $n$.}
+
+\thm{Theorem 1.22}{44}{Empirical distribution function}{
+$\sqrt n(\Fn-F)\dto\mathbb B\circ F$ in $\ell^\infty(\R)$ ($\mathbb B$ Brownian bridge). Bivariate: $\sqrt n(H^{(n)}-H)\dto\mathbb G_H$ in $\ell^\infty(\R^2)$ with $\Cov(\mathbb G_H(s,t),\mathbb G_H(u,v))=H(s\wedge u,t\wedge v)-H(s,t)H(u,v)$.}
+
+\thm{Exercise 1.15}{62}{Hadamard derivative of $-\log(1-\cdot)$}{
+On $\{f\in\ell^\infty[0,T]:\sup f<1\}$: $\phi(f)=-\log(1-f)$ has $\phi'_f(h)=h/(1-f)$. Hence, for $F(T)<1$, $\sqrt n(-\log(1-\Fn)+\log(1-F))\dto\frac{\mathbb B\circ F}{1-F}=\mathbb W\circ V$ with $V=F/(1-F)$.}
+
+%=====================================================================
+\section{Chapter 2 -- Kernel smoothing}
+Standing: kernel $K$ with $\int K=1$, $\int uK=0$, $\int u^2K>0$, bounded support; $f(x)>0$.
+
+\thm{Theorem 2.1}{69}{Consistency of the Parzen--Rosenblatt estimator}{
+$h_n\to0$, $nh_n\to\infty$ $\Rightarrow$ $f^{(n)}(x)\pto f(x)$.}
+
+\thm{Theorem 2.2}{70}{Asymptotic normality of the kernel density estimator}{
+$nh^5\to0$, $nh\to\infty$ $\Rightarrow$ $\sqrt{nh}(f^{(n)}(x)-f(x))\dto N\big(0,f(x)\int K^2\big)$.}
+
+\thm{Theorem 2.3}{73}{Consistency of Nadaraya--Watson}{
+$h\to0$, $nh\to\infty$ $\Rightarrow$ $e^{(n)}(x)\pto\E[Y\mid X=x]$. Almost surely if moreover $nh/\log n\to\infty$ and $\sum_n(\log n/(nh))^{3(1+\delta)/4}<\infty$ for some $\delta\in(0,1]$.}
+
+\thm{Theorem 2.4}{75}{Asymptotic normality of Nadaraya--Watson}{
+$nh^5\to0$, $nh\to\infty$ $\Rightarrow$ $\sqrt{nh}(e^{(n)}(x)-\E[Y\mid X=x])\dto N\big(0,\frac{\sigma^2(x)}{f(x)}\int K^2\big)$, $\sigma^2(x)=\Var(Y\mid X=x)$.}
+
+\thm{Theorem 2.8}{79}{Conditional empirical distribution function}{
+$nh^5\to0$, $nh\to\infty$, $T<\infty$ $\Rightarrow$ $\sqrt{nh}\big(F^{(n)}(\cdot\mid x)-F(\cdot\mid x)\big)\dto\big(\int K^2/f(x)\big)^{1/2}\,\mathbb B\circ F(\cdot\mid x)$ in $\ell^\infty([0,T])$.}
+
+%=====================================================================
+\section{Chapter 3 -- Heavy tails}
+
+\thm{Theorem 3.6}{97}{Potter's bounds}{
+$F$ regularly varying with index $1/\gamma$. For each $\varepsilon>0$ there is $C$ with $\frac{\Fb(x/y)}{\Fb(x)}\le C\,(y^{1/\gamma-\varepsilon}\vee y^{1/\gamma+\varepsilon})$ for all $x\ge1$, $y>0$.}
+
+\thm{Theorem 3.13}{104}{Consistency of the Hill estimator}{
+$\gamma_{n,k}\pto\gamma$ (for $k\to\infty$, $k/n\to0$).}
+
+\thm{Theorem 3.14}{104}{Asymptotic normality of the Hill estimator}{
+If $k$ grows slowly enough ($\sqrt kB_n(s_0)\to0$ and $\sqrt k\int_1^\infty\frac{T_n(t)-T(t)}t\,dt\to0$), then $\sqrt k(\gamma_{n,k}-\gamma)\dto N(0,\gamma^2)$.}
+
+\thm{Lemma 3.4 (Exercise 3.7)}{132}{Breiman's lemma}{
+$Z\perp W\ge0$, $Z$ regularly varying with index $1/\gamma$, $\E W^{1/\gamma+\varepsilon}<\infty$. Then $ZW$ is regularly varying with index $1/\gamma$ and $\pr(ZW>x)/\pr(Z>x)\to\E W^{1/\gamma}$.}
+
+%=====================================================================
+\section{Chapter 4 -- Parametric models}
+
+\thm{Theorem 4.1}{139}{Consistency of M-estimators}{
+$M$ deterministic with maximiser $\theta_0$. If (4.2) $\sup_\Theta|M_n-M|\pto0$, (4.3) $\sup_{d(\theta,\theta_0)\ge\varepsilon}M(\theta)<M(\theta_0)$ for all $\varepsilon>0$, and (4.4) $M_n(\hat\theta_n)\ge M_n(\theta_0)-\oP(1)$, then $\hat\theta_n\pto\theta_0$.}
+
+\thm{Lemma 4.1}{139}{Uniform law of large numbers}{
+$Z_i$ iid, $\Theta$ compact, $\theta\mapsto m(z,\theta)$ continuous, $|m(z,\theta)|\le d(z)$ with $\E d(Z)<\infty$. Then $M$ is continuous and $\sup_\Theta|M_n-M|\asto0$.}
+
+\thm{Theorem 4.2}{140}{Asymptotic normality of M-estimators}{
+If (1) $\hat\theta_n\pto\theta_0$; (2) $M_n$ is $C^2$ on an open neighbourhood $N$ of $\theta_0$; (3) $\sqrt n\nabla M_n(\theta_0)\dto N(0,\Sigma)$; (4) $\sup_N\|\nabla^2M_n-H\|\pto0$ with $H$ continuous and nonsingular at $\theta_0$; then $\sqrt n(\hat\theta_n-\theta_0)\dto N\big(0,(H_0^\top)^{-1}\Sigma H_0^{-1}\big)$.}
+
+\thm{Lemma 4.2}{145}{Fisher information}{
+Under the regularity conditions, $\E_{\theta_0}[\ell''(Z\mid\theta_0)]=-I(\theta_0)$, with $I(\theta_0)=\E[\ell'(Z\mid\theta_0)^2]$.}
+
+\thm{Theorem 4.3}{146}{Asymptotic normality of MLEs}{
+Under the regularity conditions, $\sqrt n(\hat\theta_n-\theta_0)\dto N(0,I(\theta_0)^{-1})$.}
+
+\thm{Theorem 4.4}{176}{Asymptotic normality of GLM MLEs}{
+EDF responses, $\theta_i=h(X_i^\top\beta)$. If $\hat\beta_n\pto\beta_0$ (interior) with $\pr(\nabla M_n(\hat\beta_n)=0)\to1$, $b,h\in C^2$, an integrable envelope for $\nabla^2\ell$ near $\beta_0$, and $I(\beta_0)=\frac1\phi\E[b''(\theta_1(\beta_0))h'(X_1^\top\beta_0)^2X_1X_1^\top]$ nonsingular, then $\sqrt n(\hat\beta_n-\beta_0)\dto N(0,I(\beta_0)^{-1})$.}
+
+%=====================================================================
+\section{Chapter 5 -- Claims reserving}
+
+\thm{Lemma 5.1}{198}{Mack: conditional mean and variance of the ultimate}{
+$\E[C_{i,J}\mid\mathcal D_t]=C_{i,t-i}\prod_{j=t-i}^{J-1}f_j$ and
+$\Var(C_{i,J}\mid\mathcal D_t)=\E[C_{i,J}\mid\mathcal D_t]^2\sum_{j=t-i}^{J-1}\frac{s_j^2/f_j^2}{\E[C_{i,j}\mid\mathcal D_t]}$.}
+
+\thm{Lemma 5.2}{200}{Chain-ladder factors}{
+$\hat f_j$ are unbiased, uncorrelated and of minimal conditional variance among unbiased weighted averages of $C_{i,j+1}/C_{i,j}$, with $\Var(\hat f_j\mid C_{\cdot,j})=s_j^2/\sum_lC_{l,j}$.}
+
+\thm{Lemma 5.4 (Exercise 5.3)}{223}{Inverse-variance weighting}{
+Independent unbiased $P_1,\dots,P_H$ for $\mu$ with variances $\sigma_h^2$: the minimum-variance unbiased linear combination is $G=\frac{\sum_hP_h/\sigma_h^2}{\sum_h1/\sigma_h^2}$ with $\Var G=\big(\sum_h1/\sigma_h^2\big)^{-1}$.}
+
+%=====================================================================
+\section{Chapter 6 -- Bootstrap and learning}
+
+\thm{Proposition 6.1}{238}{Conditional distribution of the bootstrap sample}{
+Given $X_1,\dots,X_n$, the $X_j^*$ are conditionally independent with law $P^{(n)}=\frac1n\sum_i\delta_{X_i}$.}
+
+\thm{Lemma 6.1}{238}{Conditional expectations}{
+For integrable $Z=f(X_1,\dots,X_n,X_1^*,\dots,X_n^*)$: $\E[Z\mid X_1,\dots,X_n]=\E_{(\tau_1,\dots,\tau_n)}[Z]$, i.e.\ integrate over the resampling indices only.}
+
+\thm{Proposition 6.2}{239}{Multinomial distribution}{
+(1) $\pr(M=m)=\frac{n!}{m_1!\cdots m_k!}\prod p_i^{m_i}$ on $\{\sum m_i=n\}$. (2) Given $\{M_j:j\in B\}$, $\{M_i:i\in A\}$ is multinomial with $n-\sum_BM_j$ trials and probabilities $p_i/\sum_Ap_l$.
+For bootstrap counts: $\E M_{nk}=1$, $\Var M_{nk}=1-\frac1n$, $\Cov(M_{nk},M_{nl})=-\frac1n$.}
+
+\thm{Lemma 6.2}{241}{Multinomial quadratic bound}{
+$(M_{ni})\sim\mathrm{Mult}(n;\frac1n,\dots,\frac1n)\perp(Z_i)$, $\E Z_1^2<\infty$: $\E\big[\big(\sum_i(M_{ni}-1)Z_i\big)^2\big]=O(n)$.}
+
+\thm{Proposition 6.3}{242}{Consistency of bootstrap mean and variance}{
+$\E Z_1^2<\infty$ $\Rightarrow$ $\hat\mu_n^*\pto\mu$. If also $\E Z_1^4<\infty$: $(\hat\sigma_n^2)^*\pto\sigma^2$.}
+
+\thm{Proposition 6.4}{243}{Bootstrap rate}{
+$\E Z_1^2<\infty$ $\Rightarrow$ $\sqrt n(\hat\mu_n^*-\hat\mu_n)=\OP(1)$; with $\E Z_1^4<\infty$ also $\sqrt n((\hat\sigma_n^2)^*-\hat\sigma_n^2)=\OP(1)$.}
+
+\thm{Proposition 6.5}{244}{Covariance penalties}{
+$\E[\mathrm{Err}_i]=\E[\mathrm{err}_i]+2\Cov(\hat\mu_i,Y_i)$. For a linear smoother $\hat\mu=SY$: $\sum_i\Cov(\hat\mu_i,Y_i)=\sigma^2\mathrm{tr}(S)$ ($=\sigma^2p$ for OLS).}
+
+\thm{Exercise 6.2}{282}{Leave-one-out shortcut}{
+For a (self-stable) linear smoother, $y_i-\hat f^{-i}(x_i)=\frac{y_i-\hat f(x_i)}{1-S_{ii}}$, so $\mathrm{CV}=\frac1n\sum_i\big(\frac{y_i-\hat f(x_i)}{1-S_{ii}}\big)^2$; GCV replaces $S_{ii}$ by $\mathrm{tr}(S)/n$.}
+
+\thm{Exercise 6.10}{284}{PD and PI in an additive model}{
+$Y=\sum_jg_j(X_j)+\varepsilon$, independent covariates, $\E g_j(X_j)=0$, $\E[\varepsilon\mid X]=0$: partial dependence $\bar f_j=g_j$, permutation importance $I_j=2\Var g_j(X_j)$.}
+
+%=====================================================================
+\section{Chapter 7 -- Survival analysis}
+Standing: $W=Z\wedge C$, $\delta=\1(Z\le C)$, entirely random censoring ($Z\perp C$), $\Hb=1-H$, $H_1(t)=\pr(W\le t,\delta=1)$, $\Lambda(t)=\int_{[0,t]}dH_1/\Hb(s-)$, $0\le\theta<H^{-1}(1)$.
+
+\thm{Theorem 7.1}{293}{Strong uniform consistency of NA and KM}{
+$\sup_{[0,\theta]}|\Ln-\Lambda|\asto0$ and $\sup_{[0,\theta]}|\Fn-F|\asto0$.}
+
+\thm{Corollary 7.1}{295}{Global consistency of KM}{
+If $F(\tau_m)\to1$ for some $\tau_m<H^{-1}(1)$: $\sup_{t\ge0}|F^{(n)}_\infty(t)-F(t)|\asto0$.}
+
+\thm{Theorem 7.2 + Lemma 7.1}{296}{Donsker classes and fidis}{
+$\{\1(\cdot\le t)\}$ and $\{\1(\cdot\le t)\delta\}$ are $P$-Donsker. Fidis of $(\mathbb G^{(n)},\mathbb G_1^{(n)})=\sqrt n(\Hn-H,\Hon-H_1)$ are normal with covariances
+$H(t_i\wedge t_j)-H(t_i)H(t_j)$, $H_1(t_i\wedge s_j)-H(t_i)H_1(s_j)$, $H_1(s_i\wedge s_j)-H_1(s_i)H_1(s_j)$.}
+
+\thm{Theorem 7.3}{296}{Joint weak convergence of components}{
+$(\mathbb G^{(n)},\mathbb G_1^{(n)})\dto(\mathbb G,\mathbb G_1)$ in $\ell^\infty([0,\theta])^2$, a centred Gaussian pair with the covariances of Lemma 7.1.}
+
+\thm{Theorem 7.4}{297}{Weak convergence of Nelson--Aalen}{
+$\sqrt n(\Ln-\Lambda)\dto\mathbb W$ in $\ell^\infty([0,\theta])$, $\theta<H^{-1}(1)$, where
+$\mathbb W(t)=\frac{\mathbb G_1(t)}{\Hb(t)}-\int_{[0,t]}\mathbb G_1(s)\,d\Big(\frac1{\Hb(s)}\Big)+\int_{[0,t]}\frac{\mathbb G(s-)}{\Hb(s-)^2}\,dH_1(s)$, a centred Gaussian process.}
+
+\thm{Proposition 7.1}{298}{Covariance of $\mathbb W$}{
+$\Cov(\mathbb W(t),\mathbb W(s))=\int_{[0,t\wedge s]}\frac{1-\Delta\Lambda(u)}{\Hb(u-)}\,d\Lambda(u)$ (continuous case $\int_0^{t\wedge s}\lambda/\Hb$).}
+
+\thm{Proposition 7.2}{300}{Plug-in variance for NA}{
+$\Lambda$ continuous on $[0,\theta]$: $V^{(n)}(t)=\int_{[0,t]}\frac{d\Ln}{1-\Hn(u-)}$ satisfies $\sup_{[0,\theta]}|V^{(n)}-V|\asto0$, $V(t)=\int_{[0,t]}\frac{d\Lambda}{\Hb(u-)}$.}
+
+\thm{Theorem 7.5}{301}{Weak convergence of Kaplan--Meier}{
+$\sqrt n(\Fn-F)\dto\mathbb Z$ in $\ell^\infty([0,\theta])$, centred Gaussian with
+$\Cov(\mathbb Z(t),\mathbb Z(s))=\Fb(s)\Fb(t)\int_{(0,s\wedge t]}\frac{d\Lambda(u)}{\Hb(u-)(1-\Delta\Lambda(u))}$.}
+
+\thm{Proposition 7.3, Remark 7.3}{302--303}{KM plug-in variance; Greenwood}{
+The plug-in of the Theorem 7.5 variance is uniformly a.s.\ consistent on $[0,\theta]$. Greenwood: $\widehat\Var(1-\Fn(t))=(1-\Fn(t))^2\sum_{t_j\le t}\frac{d_j}{Y_j(Y_j-d_j)}$.}
+
+\thm{Lemma 7.3}{303}{Bias bound for KM integrals (``Mauro'')}{
+$\vartheta\ge0$, $\E\vartheta(Z)<\infty$, discontinuities $F$-null: $0\le\int_0^\infty\vartheta\,dF-\E\int_0^\infty\vartheta\,d\Fn\le\int_0^\infty\Hb(t)^n\vartheta(t)\,dF(t)$. In particular $\E\int\vartheta\,d\Fn\le\int\vartheta\,dF$.}
+
+\thm{Proposition 7.4}{304}{Consistency of KM integrals}{
+$F(\tau_m)\to1$ for some $\tau_m<H^{-1}(1)$; $\vartheta\ge0$ continuous with $\E\vartheta(Z)<\infty$: $\int_0^\infty\vartheta\,dF^{(n)}_\infty\pto\int_0^\infty\vartheta\,dF$.}
+
+\thm{Proposition 7.5}{305}{Bootstrap components}{
+$H^{(n),*}(t)\pto H(t)$, $H_1^{(n),*}(t)\pto H_1(t)$ for each $t$, and $(H^{(n),*},H_1^{(n),*})\pto(H,H_1)$ uniformly on $[0,\theta]$.}
+
+\thm{Theorem 7.6}{305}{Bootstrap NA and KM}{
+$\Lambda^{(n),*}(t)=\int_{[0,t]}\frac{dH_1^{(n),*}}{1-H^{(n),*}(s-)}$, $F^{(n),*}=1-\prodi(1-\Lambda^{(n),*}(ds))$: $\sup_{[0,\theta]}|\Lambda^{(n),*}-\Lambda|\pto0$, $\sup_{[0,\theta]}|F^{(n),*}-F|\pto0$.}
+
+\thm{Theorem 7.7}{307}{Kernel hazard and density estimators}{
+$h\to0$, $nh\to\infty$, $nh^5\to0$; $G$ continuous at $t$; $\lambda,f$ $C^2$ near $t$; $\Hb(t)>0$:
+$\sqrt{nh}(\lambda^{(n)}(t)-\lambda(t))\dto N\big(0,\frac{\lambda(t)\int K^2}{\Hb(t)}\big)$ and $\sqrt{nh}(f^{(n)}(t)-f(t))\dto N\big(0,\frac{f(t)\int K^2}{\Gb(t)}\big)$.}
+
+\thm{Theorem 7.8}{309}{Consistency of parametric hazard estimators}{
+$m_1(\theta)=\delta\log\lambda(W\mid\theta)-\Lambda(W\mid\theta)$. If $\Theta$ compact, $\lambda(t\mid\theta)>0$ continuous in $\theta$, $\sup_\Theta|m_1|\le D$ integrable, and $M(\theta)=M(\theta_0)\Rightarrow\theta=\theta_0$, then $\hat\theta_n\pto\theta_0$.}
+
+\thm{Theorem 7.9}{309}{Asymptotic normality of parametric hazard estimators}{
+$\hat\theta_n\pto\theta_0$ interior, $\lambda(t\mid\theta)$ $C^2$ and positive near $\theta_0$, integrable envelope for $\nabla^2m_1$, $\Sigma=\Var\nabla m_1(\theta_0)$ finite, $H(\theta_0)=\E\nabla^2m_1(\theta_0)$ nonsingular:
+$\sqrt n(\hat\theta_n-\theta_0)\dto N(0,H^{-1}\Sigma H^{-1})$.}
+
+\thm{Theorem 7.10}{312}{Poisson regression hazard estimator}{
+$\lambda(t)>0$, $\Hb(t)>0$, $t\in I_n=[t_{k-1},t_k)$ with $\Delta_n=t_k-t_{k-1}$; $H\in C^1$, $\lambda\in C^2$ near $t$; $\Delta_n\to0$, $n\Delta_n\to\infty$, $n\Delta_n^3\to0$. Then $\sqrt{n\Delta_n}(\hat\lambda_{k_n}-\lambda(t))\dto N\big(0,\lambda(t)/\Hb(t)\big)$.}
+
+%=====================================================================
+\section{Chapter 8 -- Multistate models}
+Standing: $N_{jk}(t)$ transition counts, censoring $R\perp Z$, $p^c_j(t)=\E[\1(Z_t=j)\1(t<R)]$, $p^c_{jk}(t)=\E[N_{jk}(t\wedge R)]$, $N^{(n)}_{jk}$, $I^{(n)}_j$ their empirical versions; $\theta$ below the right end of the support of $R$, and (8.6): $\inf_{0\le t\le\theta}\pr(Z_t=j)>0$.
+
+\thm{Lemma 8.1}{363}{Cumulative transition rates}{
+If $\pr(Z_{s-}=j)>0$ on $(0,t]$: $q_{jk}(t)=\int_0^t\frac{d\E[N_{jk}(s)]}{\pr(Z_{s-}=j)}$.}
+
+\thm{Proposition 8.1}{364}{Representation under censoring}{
+Entirely random censoring, $p^c_j(s-)>0$ on $(0,t]$: $q_{jk}(t)=\int_0^t\frac{p^c_{jk}(ds)}{p^c_j(s-)}$.}
+
+\thm{Proposition 8.2}{367}{Key decomposition}{
+$\1(Z_t=j)\1(t<R)=\1(Z_0=j)-\1(R\le t)\1(Z_R=j)+\sum_{k\ne j}\big(N_{kj}(t\wedge R)-N_{jk}(t\wedge R)\big)$.}
+
+\thm{Proposition 8.3}{368}{Consistency of components}{
+$\sup_{[0,\theta]}|N^{(n)}_{jk}-p^c_{jk}|\asto0$ and $\sup_{[0,\theta]}|I^{(n)}_j-p^c_j|\asto0$.}
+
+\thm{Theorem 8.1}{368}{Strong uniform consistency of NA and AJ}{
+Under (8.6): $\sup_{[0,\theta]}|q^{(n)}_{jk}-q_{jk}|\asto0$ and $\sup_{0\le t\le s\le\theta}|p^{(n)}_{jk}(t,s)-p_{jk}(t,s)|\asto0$.}
+
+\thm{Corollary 8.1}{370}{Global consistency for an absorbing state}{
+$k$ absorbing with $p_{1k}(0,t)\uparrow1$: the cumulative incidence estimator extended by its last value satisfies $\sup_{t\ge0}|F^{(n)}_{k,\infty}(t)-F_k(t)|\asto0$.}
+
+\thm{Theorems 8.2--8.3}{371}{Donsker classes}{
+The classes of counting paths $\mathcal F_{jk}=\{N_{jk}(t\wedge R)\}$ and of state indicators $\mathcal G_j=\{\1(Z_t=j)\1(t<R)\}$ are Donsker (uses $\E N_{jk}(t)^2<\infty$).}
+
+\thm{Theorem 8.4}{372}{Weak convergence of components}{
+$(\xi^{(n)}_{jk},\xi^{(n)}_j)=\sqrt n(N^{(n)}_{jk}-p^c_{jk},I^{(n)}_j-p^c_j)\dto(\xi_{jk},\xi_j)$, a tight centred Gaussian process with covariances $\Cov(N_{jk}(s\wedge R),N_{lm}(t\wedge R))$, $\Cov(N_{jk}(s\wedge R),\1(t<R)\1(Z_t=l))$, $\Cov(\1(s<R)\1(Z_s=j),\1(t<R)\1(Z_t=l))$.}
+
+\thm{Theorem 8.5}{372}{Weak convergence of multistate NA}{
+$\sqrt n(q^{(n)}_{jk}-q_{jk})\dto\zeta_{jk}$ uniformly on $[0,\theta]$, $\zeta_{jk}(t)=\int_0^t\frac{\xi_{jk}(ds)}{p^c_j(s-)}-\int_0^t\frac{\xi_j(s-)}{p^c_j(s-)}\,q_{jk}(ds)$.}
+
+\thm{Theorem 8.6}{373}{Weak convergence of Aalen--Johansen}{
+$\sqrt n(p^{(n)}(t,s)-p(t,s))\dto\gamma(t,s)=\int_t^sp(t,u-)\,\zeta(du)\,p(u,s)$, $0\le t\le s\le\theta$.}
+
+\thm{Proposition 8.6}{381}{Bootstrap components}{
+$N^{(n),*}_{jk}(t)\pto p^c_{jk}(t)$, $I^{(n),*}_j(t)\pto p^c_j(t)$, and both uniformly on $[0,\theta]$ in probability (continuous $p^c_{jk}$, $C_j$).}
+
+\thm{Theorem 8.7}{381}{Bootstrap NA and AJ}{
+$\sup_{[0,\theta]}|q^{(n),*}_{jk}-q_{jk}|\pto0$ and $\sup_{0\le t\le s\le\theta}|p^{(n),*}_{jk}(t,s)-p_{jk}(t,s)|\pto0$.}
+
+\subsection*{Conditional (kernel-weighted) multistate models}
+
+\thm{Proposition 8.7}{387}{Conditional representation}{
+$q_{jk}(t\mid x)=\int_0^t\frac{p^c_{jk}(ds\mid x)}{p^c_j(s-\mid x)}$ for $t\le\theta_x$, under conditionally entirely random censoring.}
+
+\thm{Proposition 8.8}{389}{Conditional components}{
+Under the strong-consistency assumptions of Theorem 2.3: $\sup_{[0,\theta_x]}|N^{(n)}_{jk}(\cdot\mid x)-p^c_{jk}(\cdot\mid x)|\asto0$ and likewise for $I^{(n)}_j(\cdot\mid x)$.}
+
+\thm{Theorem 8.9}{389}{Conditional NA and AJ: consistency}{
+$\sup_{[0,\theta_x]}|q^{(n)}_{jk}(\cdot\mid x)-q_{jk}(\cdot\mid x)|\asto0$ and $\sup_{[0,\theta_x]}|p^{(n)}_j(\cdot\mid x)-p_j(\cdot\mid x)|\asto0$.}
+
+\thm{Theorem 8.10}{391}{Conditional components: weak convergence}{
+$f(x)>0$: the $\sqrt{nh}$-scaled components converge to a tight centred Gaussian process with the covariances of Theorem 8.4 conditional on $x$, multiplied by $a_x=\int K^2/f(x)$.}
+
+\thm{Theorem 8.11}{391}{Conditional NA: weak convergence}{
+Limit $\zeta_{jk}(t\mid x)=\int_0^t\frac{\xi_{jk}(ds\mid x)}{p^c_j(s-\mid x)}-\int_0^t\frac{\xi_j(s-\mid x)}{p^c_j(s-\mid x)}q_{jk}(ds\mid x)$ in $\ell^\infty([0,\theta_x])$.}
+
+\thm{Theorem 8.12}{392}{Conditional AJ: weak convergence}{
+Limit $\gamma(t\mid x)=(\xi_j(0\mid x))_j\prodi_0^t(I+q(du\mid x))+p(0\mid x)\int_0^t\prodi_0^{s-}(I+q(du\mid x))\,\zeta(ds\mid x)\prodi_s^t(I+q(du\mid x))$.}
+
+\subsection*{Transition-rate estimation}
+
+\thm{Theorem 8.21}{420}{Markov Poisson regression}{
+$\mu_{jk}(t)>0$, $p^c_j(t)>0$, $\E N_{jk}(s)^4<\infty$, $p^c_j\in C^1$, $\mu_{jk}\in C^2$ near $t$; $\Delta_n\to0$, $n\Delta_n\to\infty$, $n\Delta_n^3\to0$. Then $\sqrt{n\Delta_n}(\hat\mu^{(m)}_{jk}-\mu_{jk}(t))\dto N\big(0,\mu_{jk}(t)/p^c_j(t)\big)$, $\hat\mu^{(m)}_{jk}=O_{jk}(m)/E_j(m)$.}
+
+\end{document}

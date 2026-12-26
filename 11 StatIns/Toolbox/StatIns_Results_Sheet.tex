@@ -1,0 +1,266 @@
+\documentclass[10pt,a4paper]{article}
+\newcommand{\doctitle}{StatIns -- Results sheet}
+\input{statins_preamble}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Statistics for Insurance -- Results Sheet}\\[3pt]
+{\normalsize Statements to look up during the exam: Chapter 1 tools, chapter-by-chapter results, formulas}
+\end{center}
+\begin{note}{Companion to the proof-technique toolbox}
+This sheet collects \emph{what} the main results say (moved here from the earlier toolbox so that \texttt{StatIns\_Toolbox} can focus on \emph{how} proofs are built). Template codes ``T1--Toolbox \S3.6'' in older notes correspond to the sections of the new toolbox.
+\end{note}
+\tableofcontents
+\section{Core probability tools (Chapter 1)}\label{sec:core}
+
+\subsection{Modes of convergence and how to move between them}
+\begin{res}{Finite dimensions}
+\begin{itemize}
+\item \rf{Lemma 1.2}{4}: a.s.\ $\Rightarrow$ P $\Rightarrow$ d; and $Z_n\dto c$ (constant) $\iff Z_n\pto c$.
+\item \rf{Lemma 1.1}{2} Borel--Cantelli; \rf{Cor 1.1}{3}: $\sum_n\pr(\|Z_n-Z\|>\varepsilon)<\infty\ \forall\varepsilon\Rightarrow Z_n\asto Z$.
+\item \rf{Thm 1.1}{3} Portmanteau (open/closed sets). Cram\'er--Wold device: \rf{Remark 1.1}{6}.
+\item \textbf{Chebyshev/Markov}, eq.\ (1.1) in \rf{Remark 1.1}{6}: for increasing $\varphi\ge0$ with $\varphi(\varepsilon)>0$,
+$\displaystyle \pr(\|Z_n-Z\|>\varepsilon)\le \frac{\E[\varphi(\|Z_n-Z\|)]}{\varphi(\varepsilon)}.$
+\item \rf{Thm 1.2}{6} SLLN (iid, $\E|Z_1|<\infty$). \rf{Thm 1.3}{7} Bernstein (exponential tail; pair with Borel--Cantelli for a.s.).
+\item \rf{Thm 1.4}{9} continuous mapping (a.s., P, d). \rf{Lemma 1.3}{10} Slutsky: $Z_n\dto Z,\ W_n\dto c\Rightarrow(Z_n,W_n)\dto(Z,c)$, then CMT for $Z_n+W_n$, $Z_nW_n$, $Z_n/W_n$ ($c\neq0$).
+\item \textbf{Exercise 1.6} \rf{}{60}: $\|Z_n-W_n\|=\oP(1)$ and $Z_n\dto Z\Rightarrow W_n\dto Z$. \emph{(``Main term converges, remainder $\to0$''.)}
+\item \rf{Thm 1.5}{10} \textbf{weak convergence by approximation}: $Y^{(k)}_n\dto Y^{(k)}$ ($n\to\infty$), $Y^{(k)}\dto Z$ ($k\to\infty$), and $\lim_k\limsup_n\pr(d(Y^{(k)}_n,Z_n)>\varepsilon)=0\ \forall\varepsilon\Rightarrow Z_n\dto Z$.
+\item \rf{Def 1.4}{11} $\OP,\oP$. Example 1.4: $Z_n\dto Z\Rightarrow Z_n=\OP(1)$. Example 1.5: $Z_n=\OP(a_n)$, $W_n=\oP(\|Z_n\|)\Rightarrow W_n=\oP(a_n)$. Rules: $\OP(1)\oP(1)=\oP(1)$, $\oP(1)+\oP(1)=\oP(1)$, $\OP(1)+\oP(1)=\OP(1)$. Chebyshev gives: $\Var(T_n)=O(a_n^2)\Rightarrow T_n-\E T_n=\OP(a_n)$.
+\end{itemize}
+\end{res}
+
+\begin{res}{Central limit theorems}
+\begin{itemize}
+\item \rf{Thm 1.6}{12} \textbf{Laplace CLT}: iid in $\R^p$, $\E\|Z_1\|^2<\infty\Rightarrow\sqrt n(\bar Z_n-\E Z_1)\dto N(0,\Var Z_1)$. Use when the law does \emph{not} depend on $n$.
+\item \rf{Thm 1.7}{13} \textbf{Lindeberg (triangular arrays)}: rows $Z_{n1},\dots,Z_{nn}$ independent, $\E Z_{nm}=0$, $\sum_m\Var(Z_{nm})\to\Sigma$ and for every $c>0$: $\sum_m\E[\|Z_{nm}\|^2;\|Z_{nm}\|>c]\to0$. Then $\sum_mZ_{nm}\dto N(0,\Sigma)$. Use when the summands depend on $n$ (bandwidths, shrinking intervals, $n$-dependent weights).
+\item \rf{Lemma 1.4}{15} \textbf{Lyapounov}: $\sum_m\E\|Z_{nm}\|^\alpha\to0$ for some $\alpha>2$ $\Rightarrow$ Lindeberg. (Proof: on $\{\|Z\|>c\}$, $\|Z\|^2\le c^{2-\alpha}\|Z\|^\alpha$.)
+\item \emph{Bounded summands shortcut:} if $|Z_{nm}|\le b_n\to0$, then $\{|Z_{nm}|>c\}=\emptyset$ for large $n$, so the Lindeberg sum is $0$ (used in Thm 7.7, Thm 7.10).
+\item \rf{Thm 1.10}{17} \textbf{$\delta$-method}: $a_n(T_n-c)\dto Z$, $h$ differentiable at $c$ $\Rightarrow a_n(h(T_n)-h(c))\dto\nabla h(c)^\top Z$. Examples: \rf{Prop 1.1}{18} (empirical variance, $h(x,y)=y-x^2$, limit var.\ $\mu^{(4)}-(\mu^{(2)})^2$), \rf{Thm 1.11}{20} (mean excess, $h(x,y)=x/y$), \rf{Thm 1.12}{21} (cumulative hazard, $h(x)=-\log(1-x)$, limit var.\ $F/(1-F)$).
+\end{itemize}
+\end{res}
+
+\begin{res}{Glivenko--Cantelli type results}
+\begin{itemize}
+\item \rf{Thm 1.8}{16} Glivenko--Cantelli: $\sup_t|\Fn(t)-F(t)|\asto0$.
+\item \rf{Lemma 1.5}{16} \textbf{abstract Glivenko--Cantelli}: $T$ non-decreasing, bounded, c\`adl\`ag; $T^{(n)}$ random non-decreasing c\`adl\`ag with $T^{(n)}(x)\asto T(x)$ and $T^{(n)}(x-)\asto T(x-)$ for all $x$, and at the endpoints $\pm\infty$. Then $\sup_x|T^{(n)}(x)-T(x)|\asto0$. \emph{Limit may jump; convergence must hold at left limits too.}
+\item \rf{Thm 1.15}{28} \textbf{Dini (monotone processes)}: monotone processes converging \emph{marginally in probability} to a \emph{continuous deterministic} $f$ converge uniformly in probability on compacts. \emph{Needs continuity of the limit; gives only $\pto$.}
+\item \rf{Thm 1.9}{17} extended Glivenko--Cantelli for triangular arrays.
+\end{itemize}
+\end{res}
+
+\subsection{Stochastic processes}
+\begin{res}{Weak convergence in $\ell^\infty$ and tools}
+\begin{itemize}
+\item \rf{Def 1.9}{25} weak convergence via outer expectations; \rf{Lemma 1.6}{26} subspaces; \rf{Lemma 1.7}{26} relations (outer a.s.\ $\Rightarrow$ P $\Rightarrow$ d; P to a constant $\iff$ d).
+\item \rf{Lemma 1.8}{27} \textbf{Stacking Lemma} (marginal $\to$ joint): $X_n\dto X$ in $\ell^\infty(T)$, $Y_n\dto Y$ in $\ell^\infty(S)$, $X,Y$ tight, and all joint fidis converge $\Rightarrow(X_n,Y_n)\dto(X,Y)$.
+\item \rf{Thm 1.14}{27} \textbf{extended CMT}: if $x_n\to x\in D_0$ implies $g_n(x_n)\to g(x)$, and $X$ tight with values in $D_0$, then a.s./P/d transfer. \rf{Lemma 1.9}{28} Slutsky (tight $X$).
+\item \rf{Thm 1.13}{27} a.s.\ representation (Skorokhod).
+\end{itemize}
+\end{res}
+
+\begin{res}{Hadamard differentiability and the functional $\delta$-method}
+\begin{itemize}
+\item \rf{Def 1.12}{28}: $\frac{\phi(\theta+t_nh_n)-\phi(\theta)}{t_n}\to\phi'_\theta(h)$ for all $t_n\to0$, $h_n\to h$ (with $h\in D_0$ if tangential). \rf{Remark 1.4}{29}: \textbf{Hadamard differentiable $\Rightarrow$ continuous}.
+\item \rf{Thm 1.16}{29} chain rule: $(\psi\circ\phi)'_\theta=\psi'_{\phi(\theta)}\circ\phi'_\theta$.
+\item \rf{Prop 1.2}{29}: $F\mapsto\int_0^\tau Fw\,dt$ (derivative $\int hw$), $F\mapsto\int_0^\cdot F$ (derivative $\int_0^\cdot h$), ratio of integrals.
+\item \rf{Lemma 1.10}{31}: (1) inverse $F\mapsto F^{-1}$: $\phi'_F(h)=-(h/f)\circ F^{-1}$; (2) $F\mapsto\varphi\circ F$: $\phi'_F(h)=\varphi'(F)h$ (e.g.\ $-\log(1-F)$: $h/(1-F)$, Exercise 1.15); (3) composition $F_2\circ F_1$: $h_2\circ F_1+F'_{2,F_1}(h_1)$.
+\item \rf{Lemma 1.11}{34} \textbf{integral map} $g(F_1,F_2)(\cdot)=\int_{(-\infty,\cdot]}\psi(F_1(s))\,dF_2(s)$ ($\psi\in C^2$, $F_1,F_2\in BV_M$, sup-norm):
+\[
+g'_{(F_1,F_2)}(h_1,h_2)(x)=\big[h_2(s)\psi(F_1(s))\big]_{s=-\infty}^{s=x}-\int_{(-\infty,x]}h_2(s-)\,d\psi(F_1(s))+\int_{(-\infty,x]}\psi'(F_1(s))h_1(s)\,dF_2(s).
+\]
+With $\psi(u)=1/u$ this is the Nelson--Aalen map $(x,y)\mapsto\int_{[0,\cdot]}x_-^{-1}dy$ (well-defined when $\inf|x|>0$).
+\item \rf{Def 1.13}{35} product integral $\prodi_{0<s\le t}(1+dF(s))=e^{F^c(t)}\prod_{0<s\le t}(1+\Delta F(s))$. \rf{Lemma 1.12}{36}: Hadamard differentiable on $\{F\in BV_M[0,b]:F(0)=0\}$ tangentially to $\{h(0)=0\}$ with
+$\phi'_F(h)(\cdot)=\int_{(0,\cdot]}\phi(F)(0,u-)\,\phi(F)(u,\cdot]\,dh(u)$. \rf{Lemma 1.13}{36}: matrix version $\int_t^s\prodi_t^{u-}(I+dF)\,dh(u)\prodi_u^s(I+dF)$.
+\item \rf{Thm 1.17}{36} \textbf{functional $\delta$-method}: $\phi$ Hadamard differentiable at $\theta$ tangentially to $D_0$, $r_n(X_n-\theta)\dto X$ tight with values in $D_0$ $\Rightarrow r_n(\phi(X_n)-\phi(\theta))\dto\phi'_\theta(X)$.
+\end{itemize}
+\end{res}
+
+\begin{res}{Empirical processes and entropy}
+\begin{itemize}
+\item \rf{Def 1.14}{37} GC class, \rf{Def 1.15}{37} Donsker class ($\sqrt n(P^{(n)}-L)\dto\mathbb G$ tight Gaussian in $\ell^\infty(\mathcal F)$), \rf{Def 1.16}{38} bracketing number $N_{[\,]}(\varepsilon,\mathcal F,\|\cdot\|)$.
+\item \rf{Thm 1.18}{38}: $N_{[\,]}(\varepsilon,\mathcal F,L^1(P))<\infty\ \forall\varepsilon\Rightarrow$ GC.\quad \rf{Thm 1.19}{38} \textbf{bracketing CLT}: $J_{[\,]}=\int_0^1\sqrt{\log N_{[\,]}(\varepsilon,\mathcal F,L^2(P))}\,d\varepsilon<\infty\Rightarrow$ Donsker.
+\item Exercise 1.12 \rf{}{62}: $\int_0^1\sqrt{\log(2/\varepsilon^2+1)}\,d\varepsilon<\infty$, so $N_{[\,]}\le C/\varepsilon^2$ (polynomial) always suffices. Examples 1.8--1.9 \rf{}{39--40}: finite-dimensional parametric classes are Donsker.
+\item \rf{Thm 1.20}{38} bracketing CLT for changing classes $\mathcal F_n$ (kernel/$k$-NN localisation).
+\item \rf{Thm 1.22}{44}: $\sqrt n(\Fn-F)\dto B\circ F$ in $\ell^\infty(\R)$, $\Cov=F(s\wedge t)-F(s)F(t)$; bivariate version with $H(s\wedge u,t\wedge v)-H(s,t)H(u,v)$.
+\end{itemize}
+\end{res}
+
+%=====================================================================
+\section{Chapter 2: smoothing (kernels)}\label{sec:ch2}
+\begin{res}{Kernel facts}
+\begin{itemize}
+\item Standard assumptions \rf{}{67--68}: $K$ bounded, bounded support, symmetric, $\int K=1$, $\int uK=0$, $\int u^2K>0$; hence all absolute moments finite. Uniform kernel $K_0=\frac12\1_{[-1,1]}$ ($\int K_0^2=\frac12$).
+\item \rf{Def 2.1}{68} Parzen--Rosenblatt $f^{(n)}(x)=\frac1{nh}\sum K(\frac{x-X_i}h)$; \rf{Def 2.2}{68} Priestley--Chao $m^{(n)}$ and Nadaraya--Watson $e^{(n)}=m^{(n)}/f^{(n)}$.
+\item \rf{Thm 2.1}{69}: $h\to0$, $nh\to\infty\Rightarrow f^{(n)}(x)\pto f(x)$ (bias $+$ variance $+$ Chebyshev). Example 2.1 \rf{}{70}: fixed $h$ gives $f^{(n)}(x)\pto(K_h*f)(x)$, inconsistent.
+\item \rf{Thm 2.2}{70}: $nh\to\infty$, $nh^5\to0\Rightarrow\sqrt{nh}(f^{(n)}(x)-f(x))\dto N(0,f(x)\int K^2)$. AMISE-optimal $h\propto n^{-1/5}$ (Example 2.2).
+\item \rf{Thm 2.3}{73} NW consistency; \rf{Thm 2.4}{75}: $\sqrt{nh}(e^{(n)}(x)-\E[Y\mid X=x])\dto N(0,\frac{\sigma^2(x)}{f(x)}\int K^2)$.
+\item Survival analogues: kernel hazard $\lambda^{(n)}=\int h^{-1}K(h^{-1}(s-\cdot))d\Ln(s)$ (7.16); \rf{Thm 7.7}{307}: $\sqrt{nh}(\lambda^{(n)}(t)-\lambda(t))\dto N(0,\lambda(t)\int K^2/\Hb(t))$.
+\end{itemize}
+\end{res}
+
+\section{Chapter 3: heavy tails (short)}
+\begin{res}{Hill estimator}
+\rf{Def 3.2}{100}: $\gamma_{n,k}=\frac1k\sum_{i=1}^k\log(Z_{n,n-i+1}/Z_{n,n-k})$. \rf{Thm 3.13}{104} consistency ($k\to\infty$, $k/n\to0$); \rf{Thm 3.14}{104}: $\sqrt k(\gamma_{n,k}-\gamma)\dto N(0,\gamma^2)$ under a bias condition. Weissman quantile \rf{Thm 3.15}{107}. Fisher--Tippett \rf{Thm 3.1}{94}; Pickands--Balkema--de Haan \rf{Thm 3.3}{96}; Karamata \rf{Thm 3.8}{98}. Pareto MLE of $\gamma$ with known scale $\theta$: $\frac1n\sum\log(Y_i/\theta)$ (Exercise 4.1), variance $\gamma^2$.
+\end{res}
+
+%=====================================================================
+\section{Chapter 4: parametric models, EDF and GLM}\label{sec:ch4}
+\begin{res}{M-estimation and MLE}
+\rf{Def 4.1}{138} M-estimator; \rf{Thm 4.1}{139}; \rf{Lemma 4.1}{139}; \rf{Thm 4.2}{140}; \rf{Def 4.2}{145} likelihood, $I(\theta_0)=\E[\ell'(Z\mid\theta_0)^2]$; \rf{Lemma 4.2}{145} $\E\ell''=-I$; \rf{Thm 4.3}{146}. See Toolbox \S4.1. Truncation (4.6) and censoring (4.7) \rf{Def 4.3--4.4}{147--148}. Exercise 4.6: one-parameter exponential family, MLE solves $\bar Z_n=b'(\theta)$, $\sqrt n(\hat\theta-\theta_0)\dto N(0,1/b''(\theta_0))$.
+\end{res}
+
+\begin{res}{Exponential dispersion family and GLM}
+\begin{itemize}
+\item \rf{Def 4.8}{174}, eq.\ (4.8): $f(z\mid\theta,\phi)=\exp\{\frac{z\theta-b(\theta)}\phi+c(z,\phi)\}$; $\E Z=b'(\theta)$, $\Var Z=\phi\, b''(\theta)$.
+\item Examples 4.11: Normal $b=\theta^2/2$; Bernoulli $b=\log(1+e^\theta)$; Poisson $b=e^\theta$, $\phi=1$; Gamma$(\alpha,\beta)$: $\phi=1/\alpha$, $\theta=-\beta/\alpha$, $b=-\log(-\theta)$.
+\item To show membership: rewrite the density as $\exp\{(x\theta-b(\theta))/\phi+c(x,\phi)\}$, verify $\theta/\phi$ and $b(\theta)/\phi$ in the old parameters, then match $c$; check point masses separately (24/25 P1.2: $c(0,\phi)=0$ gives $e^{-\lambda}=\pr(S=0)$).
+\item \rf{Def 4.9}{175} GLM: $g(\mu_i)=X_i^\top\beta$; canonical link: $g\circ b'=\mathrm{id}$. \rf{Lemma 4.3}{176} consistency (canonical link, strictly convex $b$, $\E XX^\top>0$). \rf{Thm 4.4}{176}: $\sqrt n(\hat\beta-\beta_0)\dto N(0,I(\beta_0)^{-1})$, $I(\beta_0)=\frac1\phi\E[b''(\theta_1)\,h'(X^\top\beta_0)^2XX^\top]$, $h=(b')^{-1}\circ g^{-1}$.
+\item AIC $=-2\ell_n+2p$, BIC $=-2\ell_n+p\log n$. Pure premium with log links: $\E[ZN\mid x]=e^{x^\top\beta^Z}e^{x^\top\beta^N}$.
+\item Compound Poisson--gamma: $\sum_{i=1}^nY_i\sim\Gamma(n\gamma,c)$; $\pr(S=0)=e^{-\lambda}$; $f_S(x)=e^{-cx-\lambda}\sum_{n\ge1}(c^\gamma\lambda)^n\frac{x^{n\gamma-1}}{\Gamma(n\gamma)n!}$. Tweedie with $p\in(1,2)$ is exactly this law; being EDF it can be fitted by GLM software without separating frequency and severity.
+\item Credibility \rf{Thm 4.5}{182}: $\hat\mu=Z\bar Z+(1-Z)m$, $Z=\frac n{n+K}$, $K=\mathrm{EPV}/\mathrm{VHM}$; B\"uhlmann--Straub \rf{Thm 4.6}{183}.
+\end{itemize}
+\end{res}
+
+%=====================================================================
+\section{Chapter 5: claims reserving}\label{sec:ch5}
+\begin{res}{Chain-ladder, BF, Mack, ODP}
+\begin{itemize}
+\item $C_{i,j}=\sum_{k\le j}X_{i,k}$; reserve \rf{Def 5.1}{195}. CL factors (5.1): $\hat f_j=\sum_{i\le I-j-1}C_{i,j+1}/\sum_{i\le I-j-1}C_{i,j}$; $\hat C_{i,J}=C_{i,I-i}\prod_{j=I-i}^{J-1}\hat f_j$; reserve $\hat R_i=\hat C_{i,J}-C_{i,I-i}$.
+\item BF \S5.1.3 \rf{}{196}: $\hat\kappa_j=\prod_{l=0}^{j-1}\hat f_l/\prod_{l=0}^{J-1}\hat f_l=1/\prod_{l=j}^{J-1}\hat f_l$ (fraction developed); $\hat C^{BF}_{i,J}=C_{i,I-i}+(1-\hat\kappa_{I-i})\hat\mu_i=\hat\kappa\,\hat C^{CL}_{i,J}+(1-\hat\kappa)\hat\mu_i$ (5.2).
+\item Mack (5.4): $\E[C_{i,j+1}\mid C_{i,0..j}]=f_jC_{i,j}$, $\Var(\cdot)=s_j^2C_{i,j}$, independent accident years. \rf{Lemma 5.1}{198}: $\E[C_{i,J}\mid\mathcal D]=C_{i,I-i}\prod f_j$, $\Var=\E[C_{i,J}\mid\mathcal D]^2\sum_j\frac{s_j^2/f_j^2}{\E[C_{i,j}\mid\mathcal D]}$. $\hat s_j^2$ (5.6). \rf{Lemma 5.2}{200}: $\hat f_j$ unbiased, uncorrelated, optimal, $\Var(\hat f_j\mid\cdot)=s_j^2/\sum_lC_{l,j}$.
+\item MSEP (5.3) = conditional variance + squared bias $\approx(\hat C^{CL}_{i,J})^2\sum_{j=I-i}^{J-1}\frac{\hat s_j^2}{\hat f_j^2}\Big(\frac1{\hat C^{CL}_{i,j}}+\frac1{\sum_{l\le I-j-1}C_{l,j}}\Big)$ \rf{}{202}.
+\item Cross-classified/Tweedie \S5.2.1 \rf{}{207}: $\E X_{i,j}=\eta_j\mu_i$, $\Var=\phi(\eta_j\mu_i)^p$; $p=1$ ODP, $p\in(1,2)$ compound Poisson--gamma, $p=2$ gamma. \rf{Thm 5.1}{212}: ODP with $\sum\eta_j=1$ reproduces CL ultimates and reserves.
+\end{itemize}
+\end{res}
+\begin{note}{Worked: Test question 2 ($\hat\kappa_1$)}
+Cumulative rows: $(40,60,80,100)$, $(30,45,60)$, $(50,75,100)$, $(20,40)$, $(60,120)$, $(80)$. $\hat f_0=340/200=1.7$, $\hat f_1=240/180=4/3$, $\hat f_2=100/80=5/4$. $\hat\kappa_1=1/(\hat f_1\hat f_2)=3/5$, answer (a).
+\end{note}
+
+%=====================================================================
+\section{Chapter 6: statistical learning}\label{sec:ch6}
+\begin{res}{Errors, CV, covariance penalties}
+\begin{itemize}
+\item \rf{Defs 6.1--6.3}{231} test/expected test/training error. OOB estimator and .632 rule \rf{}{237}.
+\item \rf{Prop 6.5}{244}: $\E[\mathrm{Err}_i]=\E[\mathrm{err}_i]+2\Cov(\hat\mu_i,Y_i)$. Exercise 6.1: OLS $\Rightarrow\widehat{\mathrm{Err}}=\mathrm{err}+2\sigma^2p/n$ (trace of hat matrix $=p$).
+\item \textbf{Exercise 6.2} (LOOCV shortcut) -- see \texttt{StatIns\_Exercise\_ProofPoints}.
+\end{itemize}
+\end{res}
+\begin{res}{Bootstrap mathematics (\S6.1.4)}
+\rf{Prop 6.1}{238} (given data, $X_j^*$ iid from $P^{(n)}$); \rf{Cor 6.1}{238}; \rf{Lemma 6.1}{238} (conditional expectations); \rf{Prop 6.2}{239} (multinomial); \rf{Lemma 6.2}{241}; \rf{Prop 6.3}{242} ($\E Z^2<\infty$: $\hat\mu^*\pto\mu$; $\E Z^4<\infty$: $(\hat\sigma^2)^*\pto\sigma^2$); \rf{Prop 6.4}{243} ($\sqrt n$-rates). Toolbox \S3.8.
+\end{res}
+\begin{res}{Trees, forests, interpretation}
+\begin{itemize}
+\item Average of $B$ identically distributed predictors with variance $\sigma^2$, pairwise correlation $\rho$: $\rho\sigma^2+\frac{1-\rho}B\sigma^2$ \rf{}{261}. Random forests lower $\rho$ by randomising splits (fewer candidate variables $m$ or split points): less correlated trees and faster fitting, at the cost of higher variance per tree. By this reasoning Test Q1 is (b); a larger $B$ is what lowers Monte Carlo variability.
+\item Permutation importance \rf{}{274}: $I_j^{perm}=\frac1{n_V}\sum L(Y_i,f(\dots,X_{\pi(i)j},\dots))-\frac1{n_V}\sum L(Y_i,f(X_i))$; drop-column, split-based and SHAP importances \rf{}{274--275}.
+\item Partial dependence \rf{}{276}: $f_S(x_S)=\int f(x_S,x)\,d(P\circ X_C^{-1})(x)$, estimated by $\frac1n\sum_if(x_S,x_{iC})$; average of ICE curves; not $\E[f\mid X_S]$.
+\item Exercise 6.10 and examples: \texttt{StatIns\_Exercise\_ProofPoints}.
+\end{itemize}
+\end{res}
+
+%=====================================================================
+\section{Chapter 7: survival analysis}\label{sec:ch7}
+\begin{res}{Setup and identities (\S7.1.1, \rf{}{289})}
+$W=Z\wedge C$, $\delta=\1(W=Z)$, $Z\sim F$, $C\sim G$, $W\sim H$, $H_1(t)=\pr(W\le t,\delta=1)$, $\Hb=1-H$. Entirely random censoring: $Z\perp C$.
+\[
+1-H=(1-F)(1-G)\ \ (7.5),\qquad H_1(t)=\int_{[0,t]}(1-G(s-))\,dF(s),
+\]
+\[
+\Lambda(t)=\int_{[0,t]}\frac{dF(s)}{1-F(s-)}=\int_{[0,t]}\frac{dH_1(s)}{1-H(s-)}\ \ (7.6),
+\]
+$1-F=\prodi(1-d\Lambda)$ (7.4); continuous case $\Fb=e^{-\Lambda}$, $f=\lambda\Fb$. Exercise 7.2 proves these; Exercise 7.3: $1-\Hn=(1-\Fn)(1-G^{(n)})$ (no ties, $G(0)=0$).
+\end{res}
+
+\begin{res}{Estimators}
+\begin{itemize}
+\item \rf{Def 7.1}{290} NA: $\Ln(t)=\int_{[0,t]}\frac{d\Hon(s)}{1-\Hn(s-)}$, $\Hn=\frac1n\sum\1(W_i\le t)$, $\Hon=\frac1n\sum\1(W_i\le t)\delta_i$.
+\item \rf{Def 7.2}{290} KM: $1-\Fn(t)=\prod_{s\le t}(1-\Delta\Ln(s))=\prod_{W_{n,i}\le t}\big(1-\frac{\delta_{[n,i]}}{n-i+1}\big)$ (no ties). Censoring KM $G^{(n)}$: replace $\delta$ by $1-\delta$.
+\item \textbf{KM jumps} (no ties; Exercise 7.6 weights):
+$\Delta\Fn(W_{n,i})=\frac{\delta_{[n,i]}}{n-i+1}\prod_{j<i}\big(\frac{n-j}{n-j+1}\big)^{\delta_{[n,j]}}$, and $\prod_{j<i}\frac{n-j}{n-j+1}=\frac{n-i+1}n$. Consequently $\frac1n\frac{\delta_{[n,i]}}{1-G^{(n)}(W_{n,i}-)}=\Delta\Fn(W_{n,i})$: IPCW $=$ KM weights (24/25 P2.2).
+\item Left truncation \rf{Def 7.4}{293}: risk set $Y^{(n)}(t)=\frac1n\sum\1(L_i<t\le W_i)$.
+\end{itemize}
+\end{res}
+
+\begin{res}{Limit theorems for NA and KM (\S7.2)}
+\begin{itemize}
+\item \rf{Thm 7.1}{293} strong uniform consistency on $[0,\theta]$, $\theta<H^{-1}(1)$ (abstract GC + Lemma 1.11 + CMT + Lemma 1.12). \rf{Cor 7.1}{295} global version for $F^{(n)}_\infty$. Example 7.1: dependent censoring can break it.
+\item \rf{Thm 7.2}{296} $\{\1_{[0,t]}\}$, $\{\1_{[0,t]}(x)y\}$ Donsker; \rf{Lemma 7.1}{296} fidis; \rf{Thm 7.3}{296} joint $(\mathbb G,\mathbb G_1)$.
+\item \rf{Thm 7.4}{297} NA: $\sqrt n(\Ln-\Lambda)\dto\mathbb W$ in $\ell^\infty[0,\theta]$, $0<\theta<H^{-1}(1)$, with
+\[
+\mathbb W(t)=\frac{\mathbb G_1(t)}{\Hb(t)}-\int_{[0,t]}\mathbb G_1(s)\,d\frac1{\Hb(s)}+\int_{[0,t]}\frac{\mathbb G(s-)}{\Hb(s-)^2}\,dH_1(s)
+=\int_{[0,t]}\frac{d\mathbb G_1(s)}{\Hb(s-)}-\int_{[0,t]}\frac{-\mathbb G(s-)}{\Hb(s-)^2}\,dH_1(s).
+\]
+\item \rf{Prop 7.1}{298} $\Cov(\mathbb W(t),\mathbb W(s))=\int_{[0,t\wedge s]}\frac{1-\Delta\Lambda}{\Hb(u-)}d\Lambda(u)$; \rf{Prop 7.2}{300} plug-in $V^{(n)}=\int\frac{d\Ln}{1-\Hn(u-)}$ consistent.
+\item \rf{Thm 7.5}{301} KM: $\sqrt n(\Fn-F)\dto\mathbb Z$, $\mathbb Z(t)=\Fb(t)\int_{(0,t]}\frac{d\mathbb W(u)}{1-\Delta\Lambda(u)}$, covariance in Toolbox \S3.6. \rf{Prop 7.3}{302}, Greenwood \rf{Remark 7.3}{303}: $\widehat\Var(1-\Fn(t))=(1-\Fn(t))^2\sum_{t_j\le t}\frac{d_j}{Y_j(Y_j-d_j)}$.
+\item \rf{Lemma 7.3}{303} bias bound $0\le\int\vartheta\,dF-\E\int\vartheta\,dF^{(n)}_\infty$; \rf{Prop 7.4}{304} KM integrals $\int\vartheta\,dF^{(n)}_\infty\pto\int\vartheta\,dF$ (Toolbox \S3.7); Example 7.2 discounted lifetime $\vartheta=e^{-rt}$.
+\item Bootstrap \rf{Prop 7.5}{305}, \rf{Thm 7.6}{305} (Toolbox \S3.8 + Dini + Toolbox \S3.2).
+\end{itemize}
+\end{res}
+
+\begin{res}{Hazard estimation (\S7.3)}
+\begin{itemize}
+\item Kernel \rf{Thm 7.7}{307} (proof: bias + linearisation $\xi_{i,n}=\int\frac{g}{\Hb}dU_i$, $g=h^{-1}K(h^{-1}(t-\cdot))$, bounded summands $\Rightarrow$ Lindeberg).
+\item Parametric (7.17); \rf{Thm 7.8}{309} consistency (compact $\Theta$, envelope, identifiability; $M(\theta)-M(\theta_0)=-\int\lambda_0\{\frac{\lambda_\theta}{\lambda_0}-1-\log\frac{\lambda_\theta}{\lambda_0}\}\Hb\,ds\le0$); \rf{Thm 7.9}{309} normality; \rf{Remark 7.5}{310}.
+\item Poisson regression \S7.3.3: piecewise-constant hazard, $\ell_n=\sum_k\{O(k)\log\lambda_k-\lambda_kE(k)\}$, $O(k)=\sum\delta_i\1(W_i\in[t_{k-1},t_k))$, $E(k)=\sum(t_k\wedge W_i-t_{k-1}\wedge W_i)$, $\hat\lambda_k=O(k)/E(k)$; GLM with offset $\log E(k)$. \rf{Thm 7.10}{312}: $\Delta_n\to0$, $n\Delta_n\to\infty$, $n\Delta_n^3\to0\Rightarrow\sqrt{n\Delta_n}(\hat\lambda_{k_n}-\lambda(t))\dto N(0,\lambda(t)/\Hb(t))$.
+\end{itemize}
+\end{res}
+
+\begin{res}{Regression models (\S7.6)}
+\begin{itemize}
+\item Log-rank \rf{Thm 7.21}{336}: $Z_{LR}=\sum_j(d_A(t_j)-E_j)/\sqrt{\sum\nu_j}\dto N(0,1)$, $E_j=d_jY_A/Y$, $\nu_j=d_j\frac{Y_AY_B}{Y^2}\frac{Y-d_j}{Y-1}$; score test of Cox with binary covariate (Exercise 7.9).
+\item Cox PH \S7.6.2: $\lambda(t\mid X)=\lambda_0(t)e^{\beta^\top X}$, $S(t\mid X)=S_0(t)^{\exp(\beta^\top X)}$; partial likelihood $\sum_i\delta_i[\beta^\top X_i-\log\sum_{j\in R(W_i)}e^{\beta^\top X_j}]$; Breslow $\hat\Lambda_0(t)=\sum_{t_j\le t}d_j/\sum_{\ell\in R(t_j)}e^{\hat\beta^\top X_\ell}$; \rf{Thm 7.22}{339} $\sqrt n(\hat\beta-\beta_0)\dto N(0,I(\beta_0)^{-1})$.
+\item AFT \S7.6.3: $\log Z=\beta^\top X+\sigma\varepsilon$, $\Fb(t\mid x)=\overline F_\varepsilon((\log t-\beta^\top x)/\sigma)$, time ratio $e^{\beta_k}$. Weibull is the unique AFT$\cap$PH overlap (Example 7.3). With $\pr(\varepsilon\le z)=1-\exp(-e^{kz})$ (no $\sigma$): $\Fb(t\mid X)=\exp(-(te^{-\beta^\top X})^k)$, $\lambda(t\mid X)=kt^{k-1}e^{-k\beta^\top X}$ = PH with $\lambda_0=kt^{k-1}$, coefficient $-k\beta$ (25/26 P1).
+\end{itemize}
+\end{res}
+
+%=====================================================================
+\section{Chapter 8: multistate jump processes}\label{sec:ch8}
+\begin{res}{Setup and estimators (\S8.1.1--8.1.2)}
+\begin{itemize}
+\item $N_{jk}(t)=\#\{s\le t:Z_{s-}=j,Z_s=k\}$; Doob--Meyer $N_{jk}=M_{jk}+\int_0^t\1(Z_{s-}=j)q_{jk}(ds)$ (8.2); $p(t,s)=\prodi_t^s(I+q(du))$. Homogeneous: $p(t,s)=e^{(s-t)Q}$; two states: $p_{11}(t,s)=\frac{\mu_{21}}{\mu_{12}+\mu_{21}}+\frac{\mu_{12}}{\mu_{12}+\mu_{21}}e^{-(\mu_{12}+\mu_{21})(s-t)}$ (Example 8.1).
+\item \rf{Lemma 8.1}{363} $q_{jk}(t)=\int_0^t\frac{d\E N_{jk}(s)}{\pr(Z_{s-}=j)}$; \rf{Prop 8.1}{364} with censoring $R\perp Z$: $q_{jk}(t)=\int_0^t\frac{p^c_{jk}(ds)}{p^c_j(s-)}$, $p^c_j(t)=\E[\1(Z_t=j)\1(t<R)]$, $p^c_{jk}(t)=\E N_{jk}(t\wedge R)$.
+\item $N^{(n)}_{jk}(t)=\frac1n\sum N^i_{jk}(t\wedge R^i)$, $I^{(n)}_j(t)=\frac1n\sum\1(Z^i_t=j)\1(t<R^i)$; \rf{Def 8.1}{365} NA $q^{(n)}_{jk}=\int_0^t\frac{N^{(n)}_{jk}(ds)}{I^{(n)}_j(s-)}$; \rf{Def 8.2}{365} Aalen--Johansen $p^{(n)}(t,s)=\prodi_t^s(I+q^{(n)}(du))$, recursion in Remark 8.2. Competing risks/cumulative incidence Example 8.3.
+\end{itemize}
+\end{res}
+\begin{res}{Limit theorems (\S8.1.3--8.1.7)}
+\begin{itemize}
+\item \rf{Prop 8.2}{367} key decomposition and (8.7): $I^{(n)}_j(t)=I^{(n)}_j(0)-C^{(n)}_j(t)+\sum_{k\ne j}(N^{(n)}_{kj}-N^{(n)}_{jk})(t)$, $C_j(t)=\pr(R\le t,Z_R=j)$.
+\item \rf{Prop 8.3}{368} uniform consistency of components; \rf{Thm 8.1}{368} NA and AJ uniformly consistent under (8.6) $\inf_{[0,\theta]}\pr(Z_t=j)>0$; Example 8.4: fails without (8.6).
+\item \rf{Thm 8.2}{371}, \rf{Thm 8.3}{371} Donsker; \rf{Thm 8.4}{372} joint; \rf{Thm 8.5}{372} NA: $\zeta_{jk}(t)=\int_0^t\frac{\xi_{jk}(ds)}{p^c_j(s-)}-\int_0^t\frac{\xi_j(s-)}{p^c_j(s-)}q_{jk}(ds)$; \rf{Thm 8.6}{373} AJ: $\gamma(t,s)=\int_t^sp(t,u-)\zeta(du)p(u,s)$.
+\item \S8.1.5 \rf{}{373} uncensored: $p^{(n)}_j=I^{(n)}_j$, probability vector, uniform consistency and $\sqrt n(p^{(n)}_j-p_j)\dto\gamma_j$ with $\Var\gamma_j(t)=p_j(t)(1-p_j(t))$; transition probabilities via ratio $r^{(n)}_{jk}(t,s)/p^{(n)}_j(t)$ and the $\delta$-method.
+\item \rf{Prop 8.4}{378} $\Var\zeta_{jk}(t)=\int_0^t\frac{q_{jk}(ds)}{p^c_j(s-)}$; \rf{Prop 8.5}{379} plug-in. Bootstrap \rf{Prop 8.6}{381}, \rf{Thm 8.7}{381}.
+\item Transition rates: Poisson regression $\ell_n=\sum_m\sum_{j\ne k}\{O_{jk}(m)\log\mu^m_{jk}-E_j(m)\mu^m_{jk}\}$ \S8.3.3; \rf{Thm 8.21}{420} (Markov), \rf{Thm 8.22}{423} (semi-Markov); parametric \rf{Thm 8.19}{410}--\rf{8.20}{411}.
+\end{itemize}
+\end{res}
+
+%=====================================================================
+\section{Formulas}\label{sec:formulas}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Law} & \textbf{Facts}\\
+\midrule
+Exp$(\lambda)$ & $\Fb=e^{-\lambda t}$, $\lambda(t)=\lambda$, mean $1/\lambda$; censored MLE $\hat\lambda=\sum\delta_i/\sum W_i$, $I(\lambda)=\pr(\delta=1)/\lambda^2$.\\
+Weibull (shape $k$, scale $a$) & $\Fb=e^{-(t/a)^k}$, $\lambda(t)=kt^{k-1}/a^k$, $\Lambda=(t/a)^k$. Scale MLE (truncation+censoring): $\hat a=\big(\frac{\sum W_i^k-\sum L_i^k}{\sum\delta_i}\big)^{1/k}$.\\
+Gompertz & $\Fb=\exp(-\frac b\eta(e^{\eta z}-1))$, $\lambda=be^{\eta z}$; $\hat b=\eta\sum\delta_i/\sum(e^{\eta W_i}-e^{\eta L_i})$.\\
+Gamma$(\alpha,\beta)$ (rate) & mean $\alpha/\beta$, var $\alpha/\beta^2$; iid sum of $n$ $\Gamma(\gamma,c)$ is $\Gamma(n\gamma,c)$.\\
+Pareto & $\Fb=(\kappa/z)^\alpha$, $z\ge\kappa$; $\log(Y/\kappa)\sim$ Exp$(\alpha)$; mean excess $u/(\alpha-1)$.\\
+Poisson$(\lambda)$ & EDF with $\theta=\log\lambda$, $b=e^\theta$, $\phi=1$.\\
+Gumbel-min error & $\pr(\varepsilon\le z)=1-\exp(-\eta e^z)\Rightarrow Z=e^\varepsilon\sim$ Exp$(\eta)$.\\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Tool} & \textbf{Formula}\\
+\midrule
+Hazard & $\lambda=f/\Fb$, $\Fb=e^{-\Lambda}$ (continuous), $\ell_n=\sum\delta_i\log\lambda(W_i)-\Lambda(W_i)$.\\
+Censoring identities & $\E[\delta\varphi(W)]=\int\varphi\,\lambda\,\Hb\,ds$, $\E\int_0^W\psi(s)ds=\int\psi\,\Hb\,ds$ (continuous laws, $Z\perp C$).\\
+$\delta$-method gradients & $x/y$: $(1/y,-x/y^2)$; $y-x^2$: $(-2x,1)$; $\log x$: $1/x$; $-\log(1-x)$: $1/(1-x)$; $1/x$: $-1/x^2$; $a/\sqrt{bc}$ at $(\rho,1,1)$: $(1,-\rho/2,-\rho/2)$.\\
+Telescoping & $\prod_{j=1}^{k-1}(1-\frac1{n-j+1})=\frac{n-k+1}n$.\\
+Central difference & $f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x-h)}{2h}$.\\
+Sherman--Morrison & $(A+uv^\top)^{-1}=A^{-1}-\frac{A^{-1}uv^\top A^{-1}}{1+v^\top A^{-1}u}$.\\
+Multinomial & $M_{nk}\sim$ Bin$(n,\frac1n)$; $\Cov(M_{ni},M_{nj})=-\frac1n$; $M_{n1}\mid M_{n2}\sim$ Bin$(n-M_{n2},\frac1{n-1})$.\\
+Integration by parts & $\int_{(a,b]}F\,dG=F(b)G(b)-F(a)G(a)-\int_{(a,b]}G(s-)\,dF(s)$.\\
+\bottomrule
+\end{tabularx}
+
+\end{document}
