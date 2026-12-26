@@ -1,588 +1,457 @@
 \documentclass[10pt,a4paper]{article}
-\usepackage[margin=1.8cm,top=1.6cm,bottom=1.8cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage{amsmath,amssymb,mathtools}
-\usepackage{xcolor}
-\usepackage[most]{tcolorbox}
-\usepackage{enumitem}
-\usepackage{booktabs,tabularx,array}
-\usepackage{fancyhdr}
-\usepackage{titlesec}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
-
-\setlist{leftmargin=1.3em,itemsep=1pt,topsep=2pt,parsep=0pt}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{3pt}
-\titleformat{\section}{\large\bfseries\color{blue!40!black}}{\thesection}{0.6em}{}
-\titlespacing*{\section}{0pt}{8pt}{4pt}
-\titleformat{\subsection}{\normalsize\bfseries\color{blue!40!black}}{\thesubsection}{0.5em}{}
-\titlespacing*{\subsection}{0pt}{6pt}{2pt}
-
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small StatIns exam toolbox}
-\fancyhead[R]{\small References: Bladt, \emph{Statistics for Insurance}, version 24 Nov 2026 (printed page numbers)}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
-
-% ---------- macros ----------
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\Var}{\operatorname{Var}}
-\newcommand{\Cov}{\operatorname{Cov}}
-\newcommand{\1}{\mathbf{1}}
-\newcommand{\pto}{\xrightarrow{P}}
-\newcommand{\dto}{\xrightarrow{d}}
-\newcommand{\asto}{\xrightarrow{a.s.}}
-\newcommand{\Hb}{\overline{H}}
-\newcommand{\Fb}{\overline{F}}
-\newcommand{\Gb}{\overline{G}}
-\newcommand{\Fn}{F^{(n)}}
-\newcommand{\Hn}{H^{(n)}}
-\newcommand{\Hon}{H_1^{(n)}}
-\newcommand{\Ln}{\Lambda^{(n)}}
-\newcommand{\pr}{\mathbb{P}}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\oP}{o_P}
-\newcommand{\OP}{O_P}
-\newcommand{\prodi}{\mathop{\vcenter{\hbox{\Large$\pi$}}}}
-% reference with page
-\newcommand{\rf}[2]{\textbf{#1}\,{\footnotesize[p.\,#2]}}
-
-% ---------- boxes ----------
-\tcbset{boxrule=0.5pt,arc=1.5pt,left=4pt,right=4pt,top=2pt,bottom=2pt,
-  fonttitle=\bfseries\small,breakable,before skip=5pt,after skip=5pt}
-\newtcolorbox{res}[1]{colback=blue!2,colframe=blue!45!black,title={#1}}
-\newtcolorbox{tmpl}[1]{colback=green!3,colframe=green!35!black,title={#1}}
-\newtcolorbox{trap}[1]{colback=red!3,colframe=red!50!black,title={#1}}
-\newtcolorbox{note}[1]{colback=gray!5,colframe=gray!55!black,title={#1}}
+\newcommand{\doctitle}{StatIns -- Proof-technique toolbox}
+\input{statins_preamble}
 
 \begin{document}
 
 \begin{center}
-{\LARGE\bfseries Statistics for Insurance -- Exam Toolbox}\\[3pt]
-{\normalsize Results, exact references and proof templates for the written exam (4 h, written aids allowed)}
+{\LARGE\bfseries Statistics for Insurance -- Proof-Technique Toolbox}\\[3pt]
+{\normalsize How the proofs in this course are built, step by step, with the reasons behind each step}
 \end{center}
 
-\vspace{-2pt}
-\begin{note}{How to use this}
+\begin{note}{What this document is (and is not)}
 \begin{itemize}
-\item Every reference is to the \textbf{24 Nov 2026} version of Bladt's notes (file \texttt{Week12+13.pdf}), with the \emph{printed} page number in brackets. Exercises are cited as ``Exercise $c.k$'' = exercise $k$ of chapter $c$. If a later version of the notes is released, check the numbers again: they moved between versions (see \S\ref{sec:map}).
-\item The exam requires \emph{exact references}: write e.g.\ ``by Dini's theorem (Theorem 1.15 in the notes)''. Name every condition you check.
-\item Section \ref{sec:exams}: what past exams asked. Section \ref{sec:core}: core probability tools. Section \ref{sec:templates}: proof templates (the most important part). Sections \ref{sec:ch2}--\ref{sec:ch8}: chapter sheets. Section \ref{sec:flagged}: the items on your own list. Section \ref{sec:formulas}: formulas.
-\item Chapter 9 (Bayesian) is not in the syllabus and is left out.
+\item This document only covers \textbf{proof techniques}: the recurring moves that the notes, the exercises and the past exams use again and again. It explains \emph{what} the move is, \emph{why} it works, \emph{when} to reach for it and \emph{what to write} in an exam answer.
+\item Statements of results, formulas and chapter summaries live in \texttt{StatIns\_Results\_Sheet}. Past exams are analysed in \texttt{StatIns\_Past\_Exams}. Worked proof points for specific exercises are in \texttt{StatIns\_Exercise\_ProofPoints}. The list of essential proofs to learn is in \texttt{StatIns\_Essential\_Proofs}.
+\item References are to Bladt's notes, \textbf{24 Nov 2026} version, with printed page numbers in brackets. ``Exercise $c.k$'' is exercise $k$ of chapter $c$.
+\item \textbf{Priority.} Each technique carries a tag: \textbf{[core]} = used in many exercises you spent time on and in past exams; \textbf{[often]} = appears in several places; \textbf{[occasional]}. Bladt's study guide decides what is examinable; sections marked ``no proofs'' there still need the techniques for computations, but not for reproducing proofs.
 \end{itemize}
 \end{note}
 
-%=====================================================================
-\section{What the past exams look like}\label{sec:exams}
-
-Format: 4 hours, 3 problems, 3--6 subquestions each, all with equal weight. Later subquestions can usually be done by \emph{assuming} earlier ones. Typical order inside a problem: (i) ``argue why''/compute something explicit, (ii) pointwise consistency, (iii) uniform consistency, (iv) weak convergence and \emph{identify the limit variance}.
-
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}p{1.55cm}X X@{}}
-\toprule
-\textbf{Problem} & \textbf{What was asked} & \textbf{Results used (current numbering)}\\
-\midrule
-24/25 P1 & Compound Poisson--gamma $S=\sum_{i\le N}Y_i$: $\pr(S=0)$, density; show $S$ is EDF; role of Tweedie in reserving. & Gamma sums $\Gamma(n\gamma,c)$; EDF form (4.8), \rf{Def 4.8}{174}; Tweedie/cross-classified, \S5.2.1 \rf{}{207}.\\
-24/25 P2 & IPCW mean $\frac1n\sum \delta_\ell W_\ell/(1-G^{(n)}(W_\ell-))$: why not $\bar W$; show weights $=$ KM jumps; write as $\int x\,d\Fn$; prove $\pto \E Z$. & KM order-statistic formula \rf{Def 7.2}{290}; Exercise 7.3; \rf{Thm 7.1}{293}; \rf{Lemma 7.3}{303} (``Mauro''); Markov; truncation (T6). Now in the notes as \rf{Prop 7.4}{304}.\\
-24/25 P3 & Uncensored multistate $p_j^{(n)}(t)=\frac1n\sum\1(Z^\ell_t=j)$: probability vector; why wrong under censoring; uniform consistency; weak convergence + variance. & SLLN; \rf{Prop 8.2}{367} with $R=\infty$; \rf{Lemma 1.5}{16}; bracketing as in \rf{Thm 8.2}{371} + \rf{Thm 1.19}{38}; Stacking Lemma \rf{Lemma 1.8}{27}; CMT. Now in the notes as \S8.1.5 \rf{}{373}.\\
-25/26 P1 & AFT with Gumbel-type error: hazard; censored MLE; Weibull PH representation; binary covariate MLE; asymptotics + plug-in variance. & $\Fb=e^{-\Lambda}$; censored log-likelihood (4.7)/(7.17); \S7.6.2--7.6.3; \rf{Thm 4.3}{146}, \rf{Thm 7.9}{309}; $\delta$-method \rf{Thm 1.10}{17}.\\
-25/26 P2 & Efron bootstrap of $H^{(n)},H_1^{(n)}$, NA, KM, and multistate $N_{jk}^{(n)},I_j^{(n)},q^{(n)}$: pointwise and uniform consistency in probability. & \rf{Prop 6.3}{242}; Dini \rf{Thm 1.15}{28}; \rf{Lemma 1.11}{34}, \rf{Lemma 1.12}{36}; \rf{Prop 8.2}{367}. Now in the notes as \rf{Prop 7.5}{305}, \rf{Thm 7.6}{305}, \rf{Prop 8.6}{381}, \rf{Thm 8.7}{381}.\\
-25/26 P3 & Kernel hazard $\lambda^{(n)}(t)=\int\frac1hK(\frac{s-t}h)d\Ln(s)$ with \emph{fixed} $h$: Hadamard derivative of $(F_1,F_2)\mapsto\int F_1dF_2$; a.s.\ consistency; weak limit; uniform kernel; variance and $h\downarrow0$. & \rf{Lemma 1.11}{34} with $\psi=\mathrm{id}$; \rf{Thm 7.1}{293} + CMT; \rf{Thm 7.4}{297} + \rf{Thm 1.17}{36}; \rf{Prop 7.1}{298}; compare \rf{Thm 7.7}{307}.\\
-Test (MC) & Random forest split randomisation; CL factor $\hat\kappa_1$; partial dependence of $\beta_1x_1+\beta_2\sin(x_1x_2)$. & RF variance $\rho\sigma^2+\frac{1-\rho}{B}\sigma^2$ \S6.3.4; $\hat\kappa_j$ \S5.1.3; PD \S6.3.9. Worked in \S\ref{sec:ch5}, \S\ref{sec:flagged}.\\
-\bottomrule
-\end{tabularx}
-
-\begin{note}{Patterns worth knowing}
-\begin{itemize}
-\item Survival (Ch.\,7) and multistate (Ch.\,8) appear every year; Chapter 1 tools carry every proof. Ch.\,4 (MLE/EDF) appears as the ``computational'' problem.
-\item Both past exams were later \emph{absorbed into the notes} (Prop 7.4, Prop 7.5, Thm 7.6, \S8.1.5, Prop 8.6, Thm 8.7). Expect the next exam to be a \emph{variant}: a new functional, a new estimator or a bootstrap version of something, proved with the same templates (\S\ref{sec:templates}).
-\item ``Copy the proof of Theorem X, replacing a.s.\ by in probability'' was an accepted answer (25/26 P2.3, P2.5) -- but say \emph{which} step changes (SLLN $\to$ Prop 6.3; Lemma 1.5 $\to$ Dini).
-\end{itemize}
-\end{note}
-
-\subsection{Old numbering in the exam solutions $\to$ current numbering}\label{sec:map}
-The two solution sets cite different (older) versions. Matched by content:
-
-\begin{tabularx}{\textwidth}{@{}l l X@{}}
-\toprule
-\textbf{Cited as} & \textbf{In} & \textbf{Current (24 Nov)}\\
-\midrule
-Exercise 6.5(b) (bootstrap LLN) & 25/26 sol. & \rf{Prop 6.3}{242}, first part\\
-Theorem 1.20 (Dini) & 25/26 sol. & \rf{Thm 1.15}{28}\\
-Lemma 1.8 (abstract Glivenko--Cantelli) & 25/26 sol. & \rf{Lemma 1.5}{16} (current Lemma 1.8 is the Stacking Lemma)\\
-Lemma 1.23 (Hadamard diff.\ of integrals) & 25/26 sol. & \rf{Lemma 1.11}{34}\\
-Theorem 7.5 (NA weak limit $\mathbb W$) & 25/26 sol. & \rf{Thm 7.4}{297}; covariance in \rf{Prop 7.1}{298}\\
-Theorem 7.8 (kernel hazard CLT) & 25/26 sol. & \rf{Thm 7.7}{307}\\
-Prop 8.3 (key decomposition) / Thm 8.5 & 25/26 sol. & \rf{Prop 8.2}{367} / \rf{Thm 8.1}{368}\\
-Eq.\ (4.8), p.\,171 & 24/25 sol. & (4.8) in \rf{Def 4.8}{174}\\
-Exercise 10.3 (KM jumps) & 24/25 sol. & Exercise 7.2(c), Exercise 7.6 \rf{}{353--354}\\
-``Mauro's inequality'' (hint) & 24/25 exam & \rf{Lemma 7.3}{303}\\
-\bottomrule
-\end{tabularx}
+\tableofcontents
+\newpage
 
 %=====================================================================
-\section{Core probability tools (Chapter 1)}\label{sec:core}
+\section{Ground rules for a written proof in this course}
 
-\subsection{Modes of convergence and how to move between them}
-\begin{res}{Finite dimensions}
-\begin{itemize}
-\item \rf{Lemma 1.2}{4}: a.s.\ $\Rightarrow$ P $\Rightarrow$ d; and $Z_n\dto c$ (constant) $\iff Z_n\pto c$.
-\item \rf{Lemma 1.1}{2} Borel--Cantelli; \rf{Cor 1.1}{3}: $\sum_n\pr(\|Z_n-Z\|>\varepsilon)<\infty\ \forall\varepsilon\Rightarrow Z_n\asto Z$.
-\item \rf{Thm 1.1}{3} Portmanteau (open/closed sets). Cram\'er--Wold device: \rf{Remark 1.1}{6}.
-\item \textbf{Chebyshev/Markov}, eq.\ (1.1) in \rf{Remark 1.1}{6}: for increasing $\varphi\ge0$ with $\varphi(\varepsilon)>0$,
-$\displaystyle \pr(\|Z_n-Z\|>\varepsilon)\le \frac{\E[\varphi(\|Z_n-Z\|)]}{\varphi(\varepsilon)}.$
-\item \rf{Thm 1.2}{6} SLLN (iid, $\E|Z_1|<\infty$). \rf{Thm 1.3}{7} Bernstein (exponential tail; pair with Borel--Cantelli for a.s.).
-\item \rf{Thm 1.4}{9} continuous mapping (a.s., P, d). \rf{Lemma 1.3}{10} Slutsky: $Z_n\dto Z,\ W_n\dto c\Rightarrow(Z_n,W_n)\dto(Z,c)$, then CMT for $Z_n+W_n$, $Z_nW_n$, $Z_n/W_n$ ($c\neq0$).
-\item \textbf{Exercise 1.6} \rf{}{60}: $\|Z_n-W_n\|=\oP(1)$ and $Z_n\dto Z\Rightarrow W_n\dto Z$. \emph{(``Main term converges, remainder $\to0$''.)}
-\item \rf{Thm 1.5}{10} \textbf{weak convergence by approximation}: $Y^{(k)}_n\dto Y^{(k)}$ ($n\to\infty$), $Y^{(k)}\dto Z$ ($k\to\infty$), and $\lim_k\limsup_n\pr(d(Y^{(k)}_n,Z_n)>\varepsilon)=0\ \forall\varepsilon\Rightarrow Z_n\dto Z$.
-\item \rf{Def 1.4}{11} $\OP,\oP$. Example 1.4: $Z_n\dto Z\Rightarrow Z_n=\OP(1)$. Example 1.5: $Z_n=\OP(a_n)$, $W_n=\oP(\|Z_n\|)\Rightarrow W_n=\oP(a_n)$. Rules: $\OP(1)\oP(1)=\oP(1)$, $\oP(1)+\oP(1)=\oP(1)$, $\OP(1)+\oP(1)=\OP(1)$. Chebyshev gives: $\Var(T_n)=O(a_n^2)\Rightarrow T_n-\E T_n=\OP(a_n)$.
-\end{itemize}
-\end{res}
+The exam text says: ``give arguments either by providing a proof or by referring to a proved result in the lecture notes, the exercises, any book, etc. Give exact references.'' In practice this means four habits.
 
-\begin{res}{Central limit theorems}
-\begin{itemize}
-\item \rf{Thm 1.6}{12} \textbf{Laplace CLT}: iid in $\R^p$, $\E\|Z_1\|^2<\infty\Rightarrow\sqrt n(\bar Z_n-\E Z_1)\dto N(0,\Var Z_1)$. Use when the law does \emph{not} depend on $n$.
-\item \rf{Thm 1.7}{13} \textbf{Lindeberg (triangular arrays)}: rows $Z_{n1},\dots,Z_{nn}$ independent, $\E Z_{nm}=0$, $\sum_m\Var(Z_{nm})\to\Sigma$ and for every $c>0$: $\sum_m\E[\|Z_{nm}\|^2;\|Z_{nm}\|>c]\to0$. Then $\sum_mZ_{nm}\dto N(0,\Sigma)$. Use when the summands depend on $n$ (bandwidths, shrinking intervals, $n$-dependent weights).
-\item \rf{Lemma 1.4}{15} \textbf{Lyapounov}: $\sum_m\E\|Z_{nm}\|^\alpha\to0$ for some $\alpha>2$ $\Rightarrow$ Lindeberg. (Proof: on $\{\|Z\|>c\}$, $\|Z\|^2\le c^{2-\alpha}\|Z\|^\alpha$.)
-\item \emph{Bounded summands shortcut:} if $|Z_{nm}|\le b_n\to0$, then $\{|Z_{nm}|>c\}=\emptyset$ for large $n$, so the Lindeberg sum is $0$ (used in Thm 7.7, Thm 7.10).
-\item \rf{Thm 1.10}{17} \textbf{$\delta$-method}: $a_n(T_n-c)\dto Z$, $h$ differentiable at $c$ $\Rightarrow a_n(h(T_n)-h(c))\dto\nabla h(c)^\top Z$. Examples: \rf{Prop 1.1}{18} (empirical variance, $h(x,y)=y-x^2$, limit var.\ $\mu^{(4)}-(\mu^{(2)})^2$), \rf{Thm 1.11}{20} (mean excess, $h(x,y)=x/y$), \rf{Thm 1.12}{21} (cumulative hazard, $h(x)=-\log(1-x)$, limit var.\ $F/(1-F)$).
-\end{itemize}
-\end{res}
+\begin{enumerate}
+\item \textbf{Name the result and check its conditions.} ``By Dini's theorem (Theorem 1.15)'' is only half an argument. The other half is ``the processes are monotone, the limit is continuous and deterministic, and we have pointwise convergence in probability by \dots''. Most lost points come from a condition that was never checked.
+\item \textbf{Say which mode of convergence you have and which you need.} a.s., in probability and in distribution behave differently: an a.s.\ tool (abstract Glivenko--Cantelli) cannot be fed in-probability input (bootstrap), and a distributional limit only gives in-probability statements if the limit is a constant.
+\item \textbf{Restrict to a compact interval where denominators stay away from zero.} Nearly every survival and multistate statement is on $[0,\theta]$ with $\theta<H^{-1}(1)$ or $\theta$ below the right end of the support of $R$, plus $\inf_{[0,\theta]}\pr(Z_t=j)>0$. Write down why the denominator ($\Hb$, $p^c_j$, $f(x)$) is bounded away from $0$ there, both for the limit and for the estimator (``a.s.\ for all large $n$'' or ``with probability tending to one'').
+\item \textbf{Make the order of limits explicit.} In truncation arguments you let $n\to\infty$ first for fixed truncation level, then let the level go to infinity. Write both steps.
+\end{enumerate}
 
-\begin{res}{Glivenko--Cantelli type results}
-\begin{itemize}
-\item \rf{Thm 1.8}{16} Glivenko--Cantelli: $\sup_t|\Fn(t)-F(t)|\asto0$.
-\item \rf{Lemma 1.5}{16} \textbf{abstract Glivenko--Cantelli}: $T$ non-decreasing, bounded, c\`adl\`ag; $T^{(n)}$ random non-decreasing c\`adl\`ag with $T^{(n)}(x)\asto T(x)$ and $T^{(n)}(x-)\asto T(x-)$ for all $x$, and at the endpoints $\pm\infty$. Then $\sup_x|T^{(n)}(x)-T(x)|\asto0$. \emph{Limit may jump; convergence must hold at left limits too.}
-\item \rf{Thm 1.15}{28} \textbf{Dini (monotone processes)}: monotone processes converging \emph{marginally in probability} to a \emph{continuous deterministic} $f$ converge uniformly in probability on compacts. \emph{Needs continuity of the limit; gives only $\pto$.}
-\item \rf{Thm 1.9}{17} extended Glivenko--Cantelli for triangular arrays.
-\end{itemize}
-\end{res}
+\begin{writebox}[Useful exam phrasing]
+``By [result] (Theorem x.y in the notes), whose conditions hold because (i) \dots, (ii) \dots, we obtain \dots.'' When you copy the structure of a proof from the notes: ``The proof is identical to that of Theorem x.y, with [the one step that changes] replaced by [what replaces it], because [reason].''
+\end{writebox}
 
-\subsection{Stochastic processes}
-\begin{res}{Weak convergence in $\ell^\infty$ and tools}
-\begin{itemize}
-\item \rf{Def 1.9}{25} weak convergence via outer expectations; \rf{Lemma 1.6}{26} subspaces; \rf{Lemma 1.7}{26} relations (outer a.s.\ $\Rightarrow$ P $\Rightarrow$ d; P to a constant $\iff$ d).
-\item \rf{Lemma 1.8}{27} \textbf{Stacking Lemma} (marginal $\to$ joint): $X_n\dto X$ in $\ell^\infty(T)$, $Y_n\dto Y$ in $\ell^\infty(S)$, $X,Y$ tight, and all joint fidis converge $\Rightarrow(X_n,Y_n)\dto(X,Y)$.
-\item \rf{Thm 1.14}{27} \textbf{extended CMT}: if $x_n\to x\in D_0$ implies $g_n(x_n)\to g(x)$, and $X$ tight with values in $D_0$, then a.s./P/d transfer. \rf{Lemma 1.9}{28} Slutsky (tight $X$).
-\item \rf{Thm 1.13}{27} a.s.\ representation (Skorokhod).
-\end{itemize}
-\end{res}
+%=====================================================================
+\section{Finite-dimensional techniques}
 
-\begin{res}{Hadamard differentiability and the functional $\delta$-method}
-\begin{itemize}
-\item \rf{Def 1.12}{28}: $\frac{\phi(\theta+t_nh_n)-\phi(\theta)}{t_n}\to\phi'_\theta(h)$ for all $t_n\to0$, $h_n\to h$ (with $h\in D_0$ if tangential). \rf{Remark 1.4}{29}: \textbf{Hadamard differentiable $\Rightarrow$ continuous}.
-\item \rf{Thm 1.16}{29} chain rule: $(\psi\circ\phi)'_\theta=\psi'_{\phi(\theta)}\circ\phi'_\theta$.
-\item \rf{Prop 1.2}{29}: $F\mapsto\int_0^\tau Fw\,dt$ (derivative $\int hw$), $F\mapsto\int_0^\cdot F$ (derivative $\int_0^\cdot h$), ratio of integrals.
-\item \rf{Lemma 1.10}{31}: (1) inverse $F\mapsto F^{-1}$: $\phi'_F(h)=-(h/f)\circ F^{-1}$; (2) $F\mapsto\varphi\circ F$: $\phi'_F(h)=\varphi'(F)h$ (e.g.\ $-\log(1-F)$: $h/(1-F)$, Exercise 1.15); (3) composition $F_2\circ F_1$: $h_2\circ F_1+F'_{2,F_1}(h_1)$.
-\item \rf{Lemma 1.11}{34} \textbf{integral map} $g(F_1,F_2)(\cdot)=\int_{(-\infty,\cdot]}\psi(F_1(s))\,dF_2(s)$ ($\psi\in C^2$, $F_1,F_2\in BV_M$, sup-norm):
+\subsection{Consistency from moments: Chebyshev, bias and variance \textnormal{[core]}}\label{sec:cheb}
+
+\textbf{Use it when} the estimator is not a plain iid average (kernels, shrinking intervals, bootstrap, ratios), or when you need a rate.
+
+\textbf{The idea.} Convergence in probability is a statement about tail probabilities. Chebyshev's inequality turns a tail probability into a moment, and moments are things you can compute. Eq.\ (1.1) in \rf{Remark 1.1}{6}: for increasing $\varphi\ge0$ with $\varphi(\varepsilon)>0$,
 \[
-g'_{(F_1,F_2)}(h_1,h_2)(x)=\big[h_2(s)\psi(F_1(s))\big]_{s=-\infty}^{s=x}-\int_{(-\infty,x]}h_2(s-)\,d\psi(F_1(s))+\int_{(-\infty,x]}\psi'(F_1(s))h_1(s)\,dF_2(s).
+\pr(|T_n-\theta|>\varepsilon)\le\frac{\E\,\varphi(|T_n-\theta|)}{\varphi(\varepsilon)}.
 \]
-With $\psi(u)=1/u$ this is the Nelson--Aalen map $(x,y)\mapsto\int_{[0,\cdot]}x_-^{-1}dy$ (well-defined when $\inf|x|>0$).
-\item \rf{Def 1.13}{35} product integral $\prodi_{0<s\le t}(1+dF(s))=e^{F^c(t)}\prod_{0<s\le t}(1+\Delta F(s))$. \rf{Lemma 1.12}{36}: Hadamard differentiable on $\{F\in BV_M[0,b]:F(0)=0\}$ tangentially to $\{h(0)=0\}$ with
-$\phi'_F(h)(\cdot)=\int_{(0,\cdot]}\phi(F)(0,u-)\,\phi(F)(u,\cdot]\,dh(u)$. \rf{Lemma 1.13}{36}: matrix version $\int_t^s\prodi_t^{u-}(I+dF)\,dh(u)\prodi_u^s(I+dF)$.
-\item \rf{Thm 1.17}{36} \textbf{functional $\delta$-method}: $\phi$ Hadamard differentiable at $\theta$ tangentially to $D_0$, $r_n(X_n-\theta)\dto X$ tight with values in $D_0$ $\Rightarrow r_n(\phi(X_n)-\phi(\theta))\dto\phi'_\theta(X)$.
-\end{itemize}
-\end{res}
+With $\varphi(x)=x^2$ the right side is the mean squared error, which splits as variance plus squared bias:
+\[
+\E[(T_n-\theta)^2]=\Var(T_n)+(\E T_n-\theta)^2 .
+\]
+So consistency follows as soon as both pieces vanish. With $\varphi(x)=x$ (Markov) you only need a first moment, which is what you use for nonnegative tail terms.
 
-\begin{res}{Empirical processes and entropy}
+\textbf{Steps.}
+\begin{enumerate}
+\item Compute $\E T_n$. For kernel estimators substitute $u=(x-y)/h$, Taylor expand the density to second order and use $\int K=1$, $\int uK=0$: the bias is $\frac{h^2}{2}f''(x)\int u^2K+o(h^2)$ (proof of \rf{Thm 2.1}{69}).
+\item Compute $\Var T_n$. For an average of $n$ iid terms it is $\Var(\text{one term})/n$. For kernels the same substitution gives $\frac{f(x)}{nh}\int K^2+O(1/n)$.
+\item Conclude: bias $\to0$ needs $h\to0$; variance $\to0$ needs $nh\to\infty$.
+\end{enumerate}
+
+\textbf{Rates ($\OP$) come from the same inequality.} If $\Var(T_n)\le Ca_n^2$ then $\pr(|T_n-\E T_n|>Ma_n)\le C/M^2$, which is exactly the definition $T_n-\E T_n=\OP(a_n)$ (\rf{Def 1.4}{11}). This is how the random exposure in \rf{Thm 7.10}{312} is controlled: $0\le Z_{i,n}\le\Delta_n$ gives $\Var Z_{i,n}\le\Delta_n\E Z_{i,n}=O(\Delta_n^2)$, so $E(k_n)-n\eta_n=\OP(\sqrt n\Delta_n)$.
+
+\begin{why}
+Chebyshev is lossy (polynomial, not exponential, decay) but it needs nothing except a second moment, which is why it is the default tool. When you need almost sure convergence, the polynomial bound is usually not summable; then use the SLLN, Bernstein (\rf{Thm 1.3}{7}) plus Borel--Cantelli, or a fourth moment (Example 1.1).
+\end{why}
+\seen{\rf{Thm 2.1}{69}, \rf{Prop 6.3}{242}, \rf{Thm 7.10}{312}, \rf{Prop 7.4}{304} (Markov on tails); Exercises 2.2, 6.6 (conditional Chebyshev, see \S\ref{sec:cond}).}
+
+\subsection{Almost sure arguments: SLLN, Borel--Cantelli, truncation \textnormal{[often]}}
+
+\textbf{Strong law first.} Any average of iid integrable terms converges a.s.\ (\rf{Thm 1.2}{6}). Smooth functions of finitely many such averages converge a.s.\ by the continuous mapping theorem (\rf{Thm 1.4}{9}). That covers $\Hn(t)$, $\Hon(t)$, $N^{(n)}_{jk}(t)$, $I^{(n)}_j(t)$, empirical moments and ratios of them (Prop 1.1, Thm 1.11, Thm 1.12, (8.4)--(8.5)).
+
+\textbf{Borel--Cantelli in both directions} (\rf{Lemma 1.1}{2}, \rf{Cor 1.1}{3}).
 \begin{itemize}
-\item \rf{Def 1.14}{37} GC class, \rf{Def 1.15}{37} Donsker class ($\sqrt n(P^{(n)}-L)\dto\mathbb G$ tight Gaussian in $\ell^\infty(\mathcal F)$), \rf{Def 1.16}{38} bracketing number $N_{[\,]}(\varepsilon,\mathcal F,\|\cdot\|)$.
-\item \rf{Thm 1.18}{38}: $N_{[\,]}(\varepsilon,\mathcal F,L^1(P))<\infty\ \forall\varepsilon\Rightarrow$ GC.\quad \rf{Thm 1.19}{38} \textbf{bracketing CLT}: $J_{[\,]}=\int_0^1\sqrt{\log N_{[\,]}(\varepsilon,\mathcal F,L^2(P))}\,d\varepsilon<\infty\Rightarrow$ Donsker.
-\item Exercise 1.12 \rf{}{62}: $\int_0^1\sqrt{\log(2/\varepsilon^2+1)}\,d\varepsilon<\infty$, so $N_{[\,]}\le C/\varepsilon^2$ (polynomial) always suffices. Examples 1.8--1.9 \rf{}{39--40}: finite-dimensional parametric classes are Donsker.
-\item \rf{Thm 1.20}{38} bracketing CLT for changing classes $\mathcal F_n$ (kernel/$k$-NN localisation).
-\item \rf{Thm 1.22}{44}: $\sqrt n(\Fn-F)\dto B\circ F$ in $\ell^\infty(\R)$, $\Cov=F(s\wedge t)-F(s)F(t)$; bivariate version with $H(s\wedge u,t\wedge v)-H(s,t)H(u,v)$.
+\item To \emph{prove} a.s.\ convergence: show $\sum_n\pr(|Z_n-Z|>\varepsilon)<\infty$ for every $\varepsilon$; then only finitely many exceedances happen.
+\item To \emph{disprove} something: find independent events $A_n$ with $\sum\pr(A_n)=\infty$; then $A_n$ happens infinitely often. Exercise 1.2: with $\pr(Z>z)=z^{-\alpha}$, $\alpha<1$, the events $\{Z_n>Kn\}$ are independent with $\sum(Kn)^{-\alpha}=\infty$, so $\frac1n\sum_{i\le n}Z_i\ge Z_n/n>K$ infinitely often, for every $K$.
 \end{itemize}
-\end{res}
+
+\textbf{Truncation.} When the variable is not integrable, apply the SLLN to $Z\wedge K$ (which is), then let $K\to\infty$: $\liminf_n\frac1n\sum Z_i\ge\liminf_n\frac1n\sum Z_i\wedge K=\E[Z\wedge K]\to\infty$ (Exercise 1.2, ``Rasmus' version''). The same idea, done in probability, is the truncation template of \S\ref{sec:trunc}.
+
+\textbf{Finitely many a.s.\ events.} A finite (or countable) intersection of probability-one events has probability one. This is why you can take a maximum of finitely many a.s.\ convergent terms (proof of \rf{Lemma 1.5}{16}).
+
+\subsection{Main term plus negligible remainder \textnormal{[core]}}\label{sec:remainder}
+
+\textbf{Use it when} the quantity you care about is ``something with a known limit'' plus ``something small''. This is the single most common move in the course; you called it ``the technical lemma from week 1''.
+
+\textbf{The tools.}
+\begin{itemize}
+\item \textbf{Exercise 1.6} \rf{}{60}: if $Z_n\dto Z$ and $\|Z_n-W_n\|=\oP(1)$, then $W_n\dto Z$.
+\item \textbf{Slutsky} \rf{Lemma 1.3}{10}: $Z_n\dto Z$, $W_n\dto c$ (constant) $\Rightarrow(Z_n,W_n)\dto(Z,c)$; then the continuous mapping theorem gives sums, products and quotients ($c\ne0$).
+\item \textbf{Stochastic order calculus} (\rf{Def 1.4}{11}, Examples 1.4--1.5): $Z_n\dto Z\Rightarrow Z_n=\OP(1)$; $\OP(1)\cdot\oP(1)=\oP(1)$; and if $Z_n=\OP(a_n)$ and $W_n=\oP(\|Z_n\|)$ then $W_n=\oP(a_n)$.
+\end{itemize}
+
+\textbf{Proof of Exercise 1.6 (worth knowing by heart).} Convergence in distribution can be tested with bounded Lipschitz functions (\rf{Def 1.2}{1}). Take $f$ with $|f|\le M$ and Lipschitz constant $L$. Split on the event $\{\|Z_n-W_n\|>\varepsilon\}$:
+\[
+|\E f(W_n)-\E f(Z_n)|\le 2M\,\pr(\|Z_n-W_n\|>\varepsilon)+L\varepsilon .
+\]
+Take $\limsup_n$ (the first term vanishes), then $\varepsilon\downarrow0$. Finally $|\E f(W_n)-\E f(Z)|\le|\E f(W_n)-\E f(Z_n)|+|\E f(Z_n)-\E f(Z)|\to0$.
+
+\textbf{The pattern in the $\delta$-method proof} (\rf{Thm 1.10}{17}, and your lecture notes). Write $h(T_n)-h(c)=\nabla h(c)^\top(T_n-c)+o(\|T_n-c\|)$. Since $a_n(T_n-c)\dto Z$ we have $T_n-c=\OP(a_n^{-1})$, so by Example 1.5 the remainder is $\oP(a_n^{-1})$. Multiply by $a_n$: main term $\nabla h(c)^\top a_n(T_n-c)\dto\nabla h(c)^\top Z$ (continuous mapping), remainder $\oP(1)$, and Exercise 1.6 finishes.
+
+\textbf{Random normalisations.} If $\sqrt n(\hat\sigma_n^2-\sigma^2)\dto N(0,v)$ and you normalise instead by $\sqrt{\sum_iZ_i}$, write $\sqrt{\sum Z_i}=\sqrt{\bar Z_n}\sqrt n$ with $\sqrt{\bar Z_n}\asto\sqrt{\mu_1}$ and apply Slutsky: the limit becomes $N(0,\mu_1v)$ (your lecture 1B).
+
+\begin{writebox}
+``We decompose $X_n=A_n+B_n$ where $A_n\dto A$ by [result] and $B_n=\oP(1)$ because [Chebyshev / Taylor remainder / bias condition]. By Exercise 1.6 (equivalently Slutsky's Lemma 1.3 and the continuous mapping theorem) $X_n\dto A$.''
+\end{writebox}
+
+\subsection{Vectors: Cramér--Wold and stacking indicators \textnormal{[often]}}
+
+\textbf{Use it when} you need joint convergence of finitely many coordinates (fidis), e.g.\ $\sqrt n(\Fn(t_1)-F(t_1),\dots,\Fn(t_M)-F(t_M))$.
+
+\textbf{Two equivalent routes} (Exercise 1.8, both in your week 2 solutions).
+\begin{enumerate}
+\item \emph{Stack and use the multivariate CLT.} The vector is $\sqrt n$ times an average of the iid vectors $B_i=(\1(Z_i\le t_1),\dots,\1(Z_i\le t_M))^\top$ minus its mean; $\E\|B_i\|^2<\infty$ because indicators are bounded, so \rf{Thm 1.6}{12} applies with covariance $\Cov(\1(Z\le t_i),\1(Z\le t_j))=F(t_i\wedge t_j)-F(t_i)F(t_j)$.
+\item \emph{Cramér--Wold} (\rf{Remark 1.1}{6}): for every $a\in\R^M$, $a^\top(\cdot)$ is $\sqrt n$ times a centred average of the scalars $X_i=\sum_ma_m\1(Z_i\le t_m)$, so the one-dimensional CLT gives $N(0,\Var X_1)$ and $\Var X_1=a^\top\Sigma a$.
+\end{enumerate}
+\textbf{Covariance of indicators} is always $\pr(A\cap B)-\pr(A)\pr(B)$. Products of indicators of nested events collapse: $\1(Z\le s)\1(Z\le t)=\1(Z\le s\wedge t)$, and $(\1_A-\1_B)^2=\1_A-\1_B$ when $B\subseteq A$ (you used this in Exercise 1.14).
+
+\subsection{Triangular-array CLTs: Laplace, Lindeberg, Lyapounov \textnormal{[core]}}\label{sec:lindeberg}
+
+\textbf{Which CLT?}
+\begin{itemize}
+\item \textbf{Laplace} \rf{Thm 1.6}{12}: iid summands whose law does \emph{not} depend on $n$, finite second moment. Scores of M-estimators, fidis of empirical processes.
+\item \textbf{Lindeberg} \rf{Thm 1.7}{13}: the summands depend on $n$ (bandwidth $h_n$, interval width $\Delta_n$, kernel weights). Rows independent, centred, row-sum of variances converges to $\Sigma$, and for every $c>0$:
+\[
+\sum_{m=1}^n\E\big[\|Z_{nm}\|^2;\|Z_{nm}\|>c\big]\to0 .
+\]
+\item \textbf{Lyapounov} \rf{Lemma 1.4}{15}: a sufficient condition that is easier to check: $\sum_m\E\|Z_{nm}\|^\alpha\to0$ for some $\alpha>2$. Reason: on $\{\|Z\|>c\}$, $\|Z\|^2\le c^{2-\alpha}\|Z\|^\alpha$.
+\end{itemize}
+
+\textbf{The recipe} (every kernel/shrinking-interval proof follows it).
+\begin{enumerate}
+\item \emph{Separate bias from noise}: $\sqrt{nh}(\hat f-f)=\sqrt{nh}(\hat f-\E\hat f)+\sqrt{nh}(\E\hat f-f)$. The bias term is $O(\sqrt{nh^5})$ and vanishes if $nh^5\to0$ (``undersmoothing''); for Poisson regression the analogue is $O(\sqrt{n\Delta_n^3})$.
+\item \emph{Write the noise as a row sum}: $Z_{ni}=(nh)^{-1/2}\{K(\tfrac{x-X_i}h)-\E K(\tfrac{x-X_i}h)\}$. Rows are iid, centred.
+\item \emph{Variance condition}: $\sum_i\Var Z_{ni}=\frac1h\Var K(\tfrac{x-X}h)\to f(x)\int K^2$ (substitution again).
+\item \emph{Lindeberg/Lyapounov}, by one of two routes:
+\begin{itemize}
+\item \emph{Lyapounov with $\alpha=3$.} With $\tilde Z_{ni}=(nh)^{-1/2}K(\cdot)\ge0$, Minkowski gives $\E|Z_{ni}|^3\le(\|\tilde Z_{ni}\|_3+\|\tilde Z_{ni}\|_1)^3\le8\E\tilde Z_{ni}^3$, and $\sum_i8\E\tilde Z_{ni}^3=8f(x)\int K^3/\sqrt{nh}+o(1)\to0$ (\rf{Thm 2.2}{70}).
+\item \emph{Bounded summands.} If $|Z_{ni}|\le b_n\to0$ (bounded kernel and denominator, or Bernoulli counts normalised by $\sqrt{n\Delta_n}$), then $\{|Z_{ni}|>c\}=\emptyset$ for large $n$ and the Lindeberg sum is exactly $0$ (\rf{Thm 7.7}{307}, \rf{Thm 7.10}{312}). Boundedness alone is not enough: you need the normalisation to blow up, e.g.\ $n\Delta_n\to\infty$ and $\lambda(t)\Hb(t)>0$.
+\end{itemize}
+\item \emph{Conclude} with \rf{Thm 1.7}{13} and recombine with the bias term via Exercise 1.6.
+\end{enumerate}
+
+\textbf{Vectors of kernel estimators} (Thm 2.6--2.8, your Exercise 2.4): Cramér--Wold reduces to one row-sum $\sum_i(nh)^{-1/2}K(\tfrac{x-X_i}h)\{\lambda_1+\lambda_2\1(Y_i\le t_2)+\dots\}$ minus its mean, and the same recipe applies.
+
+\textbf{Showing a CLT fails} (Exercise 1.3). With $\pr(|Z|>z)=z^{-\alpha}$, $\alpha\in(1,2)$: $n\E[Z^2;|Z|>\varepsilon\sqrt n]=\infty$, so Lindeberg fails. To show no normal limit at all, either use that $\pr(\max_i|Z_i|>\varepsilon\sqrt n)=1-(1-(\varepsilon\sqrt n)^{-\alpha})^n\to1$, or the characteristic function $\varphi(t)=1-C_\alpha|t|^\alpha+o(|t|^\alpha)$, giving $\varphi(t/\sqrt n)^n\to0$ for $t\ne0$: the limit is not continuous at $0$, so it is not a characteristic function.
+
+\seen{\rf{Thm 2.2}{70}, \rf{Thm 2.4}{75}, \rf{Thm 2.8}{79}, \rf{Thm 7.7}{307}, \rf{Thm 7.10}{312}, \rf{Thm 8.21}{420}; Exercises 1.3, 2.4, 7.7 (= details of Thm 7.10).}
+
+\subsection{Ratios with random denominators \textnormal{[core]}}\label{sec:ratio}
+
+\textbf{Use it when} the estimator is ``counts over exposure'' ($\hat\lambda_k=O(k)/E(k)$), Nadaraya--Watson ($m^{(n)}/f^{(n)}$), or Nelson--Aalen-type increments.
+
+\textbf{The decomposition} (proof of \rf{Thm 7.10}{312}). Write the error so that the numerator of each piece is centred or deterministic:
+\[
+\hat\lambda-\lambda=\underbrace{\frac{O-n\mu_n}{E}}_{A_n:\ \text{noise}}+\underbrace{\frac{n(\mu_n-\lambda\eta_n)}{E}}_{B_n:\ \text{bias}}+\underbrace{\frac{\lambda(n\eta_n-E)}{E}}_{C_n:\ \text{exposure noise}} .
+\]
+\begin{enumerate}
+\item $A_n$: CLT for the numerator (Lindeberg), denominator over its scale $\pto$ positive constant, Slutsky.
+\item $B_n$: deterministic numerator of order $n\Delta_n^2$ (Taylor of $\lambda\Hb$ and $\Hb$ around $t$), so $\sqrt{n\Delta_n}B_n=\OP(\sqrt{n\Delta_n^3})\to0$.
+\item $C_n$: numerator is $\OP(\sqrt n\Delta_n)$ by Chebyshev, so $\sqrt{n\Delta_n}C_n=\OP(\sqrt{\Delta_n})\to0$. The exposure fluctuates on a smaller scale than the counts, so it does not contribute.
+\end{enumerate}
+\textbf{Expectations via Fubini and independence}: $\E[\delta\1(W\in I)]=\int_I\lambda(u)\Hb(u)\,du$ because $\Gb(u-)f(u)=\Gb(u-)\Fb(u)\lambda(u)$, and $\E\int_I\1(W\ge u)du=\int_I\Hb(u)du$.
+
+\subsection{The $\delta$-method as a computation \textnormal{[core]}}
+\textbf{Steps}: (1) write the estimator as $h(\text{averages})$; (2) joint CLT of the averages (Laplace, with the covariance matrix of the summands); (3) gradient of $h$; (4) variance $\nabla h^\top\Sigma\nabla h$. Gradients that keep returning: $x/y\mapsto(1/y,-x/y^2)$, $y-x^2\mapsto(-2x,1)$, $-\log(1-x)\mapsto1/(1-x)$, $1/x\mapsto-1/x^2$, $e^{x^\top\beta}\mapsto e^{x^\top\beta}x$.
+\textbf{Reparametrisation of an MLE}: if $\sqrt n(\hat\gamma-\gamma)\dto N(0,I(\gamma)^{-1})$ and $\beta=g(\gamma)$, then $\sqrt n(\hat\beta-\beta)\dto N(0,g'(\gamma)^2I(\gamma)^{-1})$ (25/26 P1.6 with $\gamma=-k\beta$; Exercise 4.1 with $\gamma=1/\alpha$).
+\seen{\rf{Prop 1.1}{18}, \rf{Thm 1.11}{20}, \rf{Thm 1.12}{21}; Exercises 4.1, 8.7(c).}
 
 %=====================================================================
-\section{Proof templates}\label{sec:templates}
+\section{Process-level techniques}
 
-\begin{tmpl}{T1. Pointwise consistency}
+\subsection{Uniform consistency of monotone processes \textnormal{[core]}}\label{sec:unif}
+
+\textbf{Use it when} you have pointwise convergence and need $\sup_{t\in[0,\theta]}|X_n(t)-x(t)|\to0$.
+
+\textbf{The idea.} Monotone functions cannot oscillate between grid points. If a non-decreasing $X_n$ is close to $x$ at finitely many points $t_0<\dots<t_k$ where $x$ increases by less than $\varepsilon$ between neighbours, then for $t\in[t_{j-1},t_j)$
+\[
+X_n(t_{j-1})-x(t_{j-1})-\varepsilon\le X_n(t)-x(t)\le X_n(t_j-)-x(t_j-)+\varepsilon,
+\]
+so the sup over all $t$ is at most the max over the grid plus $\varepsilon$. A finite max converges because each term does.
+
+\textbf{Two versions -- pick by the mode of convergence you have.}
 \begin{itemize}
-\item Sample average of iid integrable terms: SLLN \rf{Thm 1.2}{6} ($\asto$, hence $\pto$ by Lemma 1.2).
-\item Not an average / depends on $n$: Chebyshev (1.1) with $\varphi(x)=x^2$: $\E[(T_n-\theta)^2]=\Var(T_n)+(\E T_n-\theta)^2\to0$ (template: \rf{Thm 2.1}{69}).
-\item Smooth function of averages: SLLN + CMT \rf{Thm 1.4}{9}. Ratio: denominator converges to something $\neq0$.
-\item Bootstrap version of an average with $\E X^2<\infty$: \rf{Prop 6.3}{242} first part (see T9).
+\item \textbf{Abstract Glivenko--Cantelli} \rf{Lemma 1.5}{16} (a.s.): $T$ non-decreasing, bounded, c\`adl\`ag; $T^{(n)}$ non-decreasing c\`adl\`ag with $T^{(n)}(x)\asto T(x)$ \emph{and} $T^{(n)}(x-)\asto T(x-)$ for all $x$, and at the endpoints. The limit may jump: put the big jumps into the grid. The SLLN gives the convergence at $x-$ as well (the left limit is again an average of indicators).
+\item \textbf{Dini} \rf{Thm 1.15}{28} (in probability): monotone processes converging marginally in probability to a \emph{continuous deterministic} $f$ converge uniformly in probability on compacts. Continuity is what lets you skip left limits. This is the tool for the bootstrap, where you only have $\pto$ (Prop 6.3), which is why bootstrap questions assume $H$, $H_1$, $p^c_j$, $p^c_{jk}$, $C_j$ continuous.
 \end{itemize}
-\end{tmpl}
 
-\begin{tmpl}{T2. Uniform consistency of a process on $[0,\theta]$}
-\begin{enumerate}
-\item Write the estimator as a finite linear combination of \emph{monotone} empirical processes (e.g.\ $\Hn,\Hon$; or $N^{(n)}_{jk},C_j^{(n)}$ via the key decomposition \rf{Prop 8.2}{367}: $\1(Z_t=j)\1(t<R)=\1(Z_0=j)-\1(R\le t)\1(Z_R=j)+\sum_{k\ne j}(N_{kj}-N_{jk})(t\wedge R)$).
-\item Each monotone piece converges pointwise (SLLN at $t$, at $t-$ and at the endpoints).
-\item Upgrade to uniform: \textbf{a.s.} $\to$ abstract GC \rf{Lemma 1.5}{16} (limit may have jumps). \textbf{in P} (e.g.\ bootstrap) $\to$ Dini \rf{Thm 1.15}{28}, which needs a \emph{continuous} limit -- that is why bootstrap exam questions assume $H,H_1$ continuous.
-\item Triangle inequality: $\sup|\sum_k a_kX^{(n)}_k-\sum_ka_kx_k|\le\sum_k|a_k|\sup|X^{(n)}_k-x_k|$.
-\end{enumerate}
-\emph{Seen in:} \rf{Thm 7.1}{293}, \rf{Prop 8.3}{368}, \S8.1.5, 24/25 P3.3, 25/26 P2.2/P2.5.
-\end{tmpl}
+\textbf{When the estimator is not monotone}: write it as a finite linear combination of monotone pieces, then use the triangle inequality $\sup|\sum a_kX_k^{(n)}-\sum a_kx_k|\le\sum|a_k|\sup|X_k^{(n)}-x_k|$. The canonical example is the \textbf{key decomposition} \rf{Prop 8.2}{367}:
+\[
+\1(Z_t=j)\1(t<R)=\1(Z_0=j)-\1(R\le t)\1(Z_R=j)+\sum_{k\ne j}\big(N_{kj}-N_{jk}\big)(t\wedge R),
+\]
+so $I^{(n)}_j=I^{(n)}_j(0)-C^{(n)}_j+\sum_{k\ne j}(N^{(n)}_{kj}-N^{(n)}_{jk})$, a combination of monotone processes (8.7). Uncensored ($R=\infty$): $\1(Z_t=j)=\1(Z_0=j)+\sum_k(N_{kj}-N_{jk})(t)$. Its proof (Exercise 8.1(a)): non-explosion gives finitely many jumps on $[0,t]$ a.s.; telescope $\1(Z_t=j)-\1(Z_0=j)$ over the jump times; each jump into $j$ contributes $+1$ and each jump out $-1$.
 
-\begin{tmpl}{T3. Consistency through a functional (NA, KM, Aalen--Johansen)}
-\begin{enumerate}
-\item Express the target as $\phi(\text{components})$: $\Lambda=g(\Hb,H_1)$ with $g(x,y)=\int_{[0,\cdot]}x_-^{-1}dy$ by (7.6); $1-F=\prodi(1-d\Lambda)$; $q_{jk}=g(p^c_j,p^c_{jk})$ by \rf{Prop 8.1}{364}; $p=\prodi(I+dq)$.
-\item $\phi$ is Hadamard differentiable (\rf{Lemma 1.11}{34}, \rf{Lemma 1.12}{36}, \rf{Lemma 1.13}{36}) $\Rightarrow$ continuous (\rf{Remark 1.4}{29}).
-\item Check the domain: limit in domain ($\theta<H^{-1}(1)$ so $\inf_{[0,\theta]}\Hb>0$; or $\inf_{[0,\theta]}\pr(Z_t=j)>0$, (8.6)); estimator in domain a.s.\ for large $n$ (or w.p.\,$\to1$); bounded variation $BV_M$.
-\item Extended CMT \rf{Thm 1.14}{27}, then product integral continuity for KM/AJ.
-\end{enumerate}
-\emph{Seen in:} \rf{Thm 7.1}{293}, \rf{Thm 8.1}{368}, bootstrap \rf{Thm 7.6}{305}, \rf{Thm 8.7}{381}, 25/26 P3.1.
-\end{tmpl}
+\textbf{Conditional (kernel-weighted) versions} (\S8.2, in the syllabus; lecture 13A): pointwise convergence now comes from Chapter 2 (each $N^{(n)}_{jk}(t\mid x)$ is a Nadaraya--Watson estimator of $p^c_{jk}(t\mid x)$), the monotone pieces are still monotone, and the same Lemma 1.5 + key decomposition + triangle inequality argument goes through.
 
-\begin{tmpl}{T4. Functional CLT pipeline (the weak-convergence chapter in one box)}
-\begin{enumerate}
-\item \textbf{Donsker class by bracketing.} For $\{\1(\cdot\le t)\}$: choose $-\infty=t_0<\dots<t_k=\infty$ with $F(t_j-)-F(t_{j-1})<\varepsilon^2$ (include big jumps as partition points), brackets $[\1(\cdot\le t_{j-1}),\1(\cdot<t_j)]$ of $L^2$-width $(F(t_j-)-F(t_{j-1}))^{1/2}<\varepsilon$, plus singletons at partition points; $k\le\lceil2/\varepsilon^2\rceil$. For counting processes \rf{Thm 8.2}{371}: $F_{jk}(t)=\E[N(t)N(\theta)]$ is non-decreasing and, as $0\le N(t-)-N(s)\le N(\theta)$,
-\[\|N(t-)-N(s)\|_{L^2}^2\le\E[(N(t-)-N(s))N(\theta)]=F_{jk}(t-)-F_{jk}(s),\]
-so partition by increments $<\varepsilon^2$; $N_{[\,]}\le C/\varepsilon^2$; entropy integral finite (Exercise 1.12) $\Rightarrow$ Donsker by \rf{Thm 1.19}{38}. Needs $\E N(\theta)^2<\infty$.
-\item \textbf{Fidis} by Laplace CLT \rf{Thm 1.6}{12}; covariances are covariances of the indicators/counts (\rf{Lemma 7.1}{296}: $H(t_i\wedge t_j)-H(t_i)H(t_j)$, $H_1(t\wedge s)-H(t)H_1(s)$, \dots).
-\item \textbf{Joint process convergence} from marginals + joint fidis: Stacking Lemma, \rf{Lemma 1.8}{27} (\rf{Thm 7.3}{296}, \rf{Thm 8.4}{372}).
-\item \textbf{Transfer}: linear combinations by CMT \rf{Thm 1.14}{27}; nonlinear maps by the functional $\delta$-method \rf{Thm 1.17}{36} with the derivative from Lemma 1.11/1.12/1.13.
-\item \textbf{Identify the covariance} (T10).
-\end{enumerate}
-\emph{Seen in:} \S7.2.2 (\rf{Thm 7.2}{296}--\rf{Thm 7.5}{301}), \S8.1.4, 24/25 P3.4, 25/26 P3.2.
-\end{tmpl}
+\textbf{From compact to global} (\rf{Cor 7.1}{295}, \rf{Cor 8.1}{370}): if the target tends to $1$, choose $\tau$ with $1-F(\tau)<\varepsilon/2$; on $[\tau,\infty)$ both functions are within $1-F(\tau)$ plus the error at $\tau$, by monotonicity.
 
-\begin{tmpl}{T5. Finite-dimensional CLT with bias: kernels, shrinking intervals}
-\begin{enumerate}
-\item Split: $\sqrt{nh}(\hat f-f)=\underbrace{\sqrt{nh}(\hat f-\E\hat f)}_{\text{stochastic}}+\underbrace{\sqrt{nh}(\E\hat f-f)}_{\text{bias}}$.
-\item Bias by substitution $u=(x-y)/h$ + Taylor: $\E\hat f(x)-f(x)=\frac{h^2}2f''(x)\int u^2K+o(h^2)$, so bias term $=O(\sqrt{nh^5})\to0$ if $nh^5\to0$ (undersmoothing).
-\item Variance: $\Var\hat f(x)=\frac{f(x)}{nh}\int K^2+O(1/n)$.
-\item Stochastic term $=\sum_iZ_{ni}$ with $Z_{ni}=(nh)^{-1/2}\{K(\tfrac{x-X_i}h)-\E K(\tfrac{x-X_i}h)\}$: row-sum of variances $\to f(x)\int K^2$; Lyapounov $\alpha=3$: $\sum\E|Z_{ni}|^3\le 8f(x)\int K^3/\sqrt{nh}+o(1)\to0$ \rf{Lemma 1.4}{15}, or bounded summands $|Z_{ni}|\le C/\sqrt{nh}\to0$. Conclude by \rf{Thm 1.7}{13}.
-\item Ratio estimators (Nadaraya--Watson, $O/E$): numerator CLT + denominator $\pto$ positive constant + Slutsky \rf{Lemma 1.3}{10}; random denominators controlled by Chebyshev ($\OP$).
-\end{enumerate}
-\emph{Seen in:} \rf{Thm 2.2}{70}, \rf{Thm 2.4}{75}, \rf{Thm 7.7}{307}, \rf{Thm 7.10}{312}.
-\end{tmpl}
+\begin{writebox}
+``The processes $t\mapsto N^{(n)}_{jk}(t)$ are non-decreasing and c\`adl\`ag, converge a.s.\ pointwise and at left limits by the SLLN, and the limit $p^c_{jk}$ is non-decreasing, bounded and c\`adl\`ag. Hence the abstract Glivenko--Cantelli Lemma 1.5 gives uniform a.s.\ convergence on $[0,\theta]$.''
+\end{writebox}
+\seen{\rf{Thm 1.8}{16}, \rf{Thm 7.1}{293}, \rf{Prop 7.5}{305}, \rf{Prop 8.3}{368}, \rf{Prop 8.6}{381}, \rf{Prop 8.8}{389}; Exercises 8.1(a); 24/25 P3.3; 25/26 P2.2, P2.5.}
 
-\begin{tmpl}{T6. Truncation argument (unbounded domains, KM integrals)}
-Goal: $T_n=\int_0^\infty\vartheta\,dF^{(n)}_\infty\pto T=\int_0^\infty\vartheta\,dF$ with $\vartheta\ge0$ continuous, $\E\vartheta(Z)<\infty$.
-\begin{enumerate}
-\item Split at $M<H^{-1}(1)$ with $F(\{M\})=0$: $T_n=T_n^{\le M}+R_n^M$, $T=T^{\le M}+r^M$.
-\item \emph{Fixed $M$}: $T_n^{\le M}\asto T^{\le M}$ by \rf{Thm 7.1}{293} + CMT; for $\vartheta(x)=x$ integrate by parts: $|\int_0^Mx\,d(\Fn-F)|\le2M\sup_{[0,M]}|\Fn-F|$.
-\item \emph{Tail, uniformly in $n$}: Markov + \rf{Lemma 7.3}{303} ($0\le\int\vartheta dF-\E\int\vartheta dF^{(n)}_\infty$, i.e.\ $\E\int_{(M,\infty)}\vartheta\,dF^{(n)}\le\int_{(M,\infty)}\vartheta\,dF$): $\sup_n\pr(R_n^M>\eta)\le r^M/\eta$; and $r^M\to0$ by dominated/monotone convergence.
-\item Combine: $\pr(|T_n-T|>\varepsilon)\le\pr(|T_n^{\le M}-T^{\le M}|>\varepsilon/3)+\pr(R_n^M>\varepsilon/3)+\1(r^M>\varepsilon/3)$; take $\limsup_n$ first, then $M\to\infty$. Or cite \rf{Thm 1.5}{10} with $Y_n^{(k)}=T_n^{\le k}$, then Lemma 1.2(3).
-\end{enumerate}
-\emph{Seen in:} \rf{Prop 7.4}{304}, 24/25 P2.4.
-\end{tmpl}
+\subsection{Consistency through a continuous functional \textnormal{[core]}}\label{sec:cmt}
 
-\begin{tmpl}{T7. M-estimators: consistency and asymptotic normality (Exercise 4.4 recipe)}
-\textbf{Consistency} via \rf{Thm 4.1}{139}, checking (4.2)--(4.4):
-\begin{enumerate}
-\item (4.2) uniform LLN from \rf{Lemma 4.1}{139}: iid, $\Theta$ \emph{compact}, $\theta\mapsto m(z,\theta)$ continuous, envelope $\sup_\theta|m(z,\theta)|\le d(z)$ with $\E d(Z)<\infty$. Lemma 4.1 also gives $M$ continuous.
-\item (4.3) separation: $M$ continuous + \emph{unique} maximiser $\theta_0$ + $\Theta$ compact. (For MLE: Kullback--Leibler/identifiability; for parametric hazards: $x-1-\log x\ge0$, proof of \rf{Thm 7.8}{309}; for canonical GLM: strict concavity, \rf{Lemma 4.3}{176}.)
-\item (4.4) exact maximiser $\Rightarrow M_n(\hat\theta_n)\ge M_n(\theta_0)$.
-\end{enumerate}
-\textbf{Normality} via \rf{Thm 4.2}{140}, four conditions:
-\begin{enumerate}
-\item $\hat\theta_n\pto\theta_0$; \quad 2. $M_n$ is $C^2$ near $\theta_0$ ($\theta_0$ interior);
-\item[3.] $\sqrt n\nabla M_n(\theta_0)\dto N(0,\Sigma)$: Laplace CLT, using $\E\nabla m(Z,\theta_0)=0$ (tower property / first-order condition / score has mean zero) and $\E\|\nabla m\|^2<\infty$; $\Sigma=\Var(\nabla m(Z,\theta_0))$;
-\item[4.] $\sup_{\theta\in N}\|\nabla^2M_n(\theta)-H(\theta)\|\pto0$ with $H$ continuous and nonsingular at $\theta_0$: apply Lemma 4.1 \emph{entrywise} on a closed ball (compact) with a dominating function.
-\end{enumerate}
-Then $\sqrt n(\hat\theta_n-\theta_0)\dto N(0,H_0^{-1}\Sigma H_0^{-1})$. For MLEs $H_0=-I(\theta_0)=-\Sigma$ (\rf{Lemma 4.2}{145}), giving $I(\theta_0)^{-1}$ (\rf{Thm 4.3}{146}). Failure example: support depends on $\theta$, Example 4.2 \rf{}{147} (Uniform$(0,\theta)$: rate $n$, exponential limit).
-\end{tmpl}
+\textbf{Use it when} the estimator is a fixed map applied to empirical building blocks: Nelson--Aalen, Kaplan--Meier, Aalen--Johansen, plug-in variances, kernel hazard with fixed $h$.
 
-\begin{tmpl}{T8. Censored parametric likelihood: compute and conclude}
-\begin{enumerate}
-\item Log-likelihood (4.7) \rf{}{148} / (7.17) \rf{}{308}: $\ell_n(\theta)=\sum_i\{\delta_i\log f(W_i)+(1-\delta_i)\log\Fb(W_i)\}=\sum_i\{\delta_i\log\lambda(W_i\mid\theta)-\Lambda(W_i\mid\theta)\}$. Left truncation at $L_i$: subtract $\log\Fb(L_i)$, i.e.\ $\Lambda(W_i)-\Lambda(L_i)$ (4.6).
-\item Score $=0$, check $\ell''<0$. Exponential: $\hat\lambda=\sum\delta_i/\sum W_i$. Weibull scale/Gompertz: Examples 4.3--4.4 \rf{}{148--149}.
-\item Fisher information per observation $I(\theta)=-\E[\partial^2_\theta m_1(\theta)]$; with censoring use $\E[\delta\varphi(W)]=\int\varphi\,\lambda\,\Hb\,ds$ and $\E\int_0^W\psi=\int\psi\Hb\,ds$ (proof of \rf{Thm 7.8}{309}). Exponential: $I(\lambda)=\pr(\delta=1)/\lambda^2$.
-\item Asymptotics: \rf{Thm 7.9}{309} (or Thm 4.3), plug-in $\hat H_n=\frac1n\sum\nabla^2m_i(\hat\theta_n)$, $\hat\Sigma_n=\frac1n\sum\nabla m_i\nabla m_i^\top$ (\rf{Remark 7.5}{310}); reparametrisation by the $\delta$-method \rf{Thm 1.10}{17} (25/26 P1.6: $\gamma=-k\beta$, $h(x)=-x/k$).
-\end{enumerate}
-\end{tmpl}
+\textbf{The idea.} Hadamard differentiability implies continuity (\rf{Remark 1.4}{29}), so the continuous mapping theorem (\rf{Thm 1.14}{27}) transfers uniform convergence of the inputs to the output. You never have to prove continuity by hand.
 
-\begin{tmpl}{T9. Bootstrap via multinomial counts (Prop 6.3 technique)}
+\textbf{Steps.}
 \begin{enumerate}
-\item Representation: $\sum_if(X_i^*)=\sum_kM_{nk}f(X_k)$, $(M_{n1},\dots,M_{nn})\sim\text{Mult}(n;\frac1n,\dots,\frac1n)$ independent of the data \rf{}{241}.
-\item Moments: $\E M_{nk}=1$, $\Var M_{nk}=1-\frac1n$, $\Cov(M_{ni},M_{nj})=-\frac1n$ ($i\ne j$; via \rf{Prop 6.2}{239}(2): $M_{n1}\mid M_{n2}\sim\text{Bin}(n-M_{n2},\frac1{n-1})$).
-\item \rf{Lemma 6.2}{241}: $\E[(\sum_i(M_{ni}-1)Z_i)^2]=(n-1)\Var(Z_1)=O(n)$.
-\item Hence $\E[(\hat\mu_n^*-\hat\mu_n)^2]=O(1/n)$; Chebyshev $\Rightarrow\hat\mu^*_n-\hat\mu_n\pto0$ and (\rf{Prop 6.4}{243}) $\sqrt n(\hat\mu^*_n-\hat\mu_n)=\OP(1)$; add SLLN for $\hat\mu_n$.
-\item Conditional moments (Lemma 6.1, \rf{}{238}: integrate over the $\tau$'s only): $\E[\hat\mu^*\mid X]=\hat\mu_n$, $\Var(\hat\mu^*\mid X)=\hat\sigma_n^2/n$, $\E[(\hat\sigma^2)^*\mid X]=(1-\frac1n)\hat\sigma_n^2$.
-\item Uniform bootstrap results: pointwise (this box) + Dini \rf{Thm 1.15}{28} + continuous maps (T3).
+\item \emph{Identify the map}: $\Lambda=g(\Hb,H_1)$ with $g(x,y)(\cdot)=\int_{[0,\cdot]}x_-^{-1}\,dy$ by (7.6); $1-F=\phi(-\Lambda)$ with $\phi$ the product integral (7.4); $q_{jk}=g(p^c_j,p^c_{jk})$ by \rf{Prop 8.1}{364}; $p(t,s)=\prodi_t^s(I+dq)$.
+\item \emph{Check the domain}: $x$ must be bounded away from zero and the integrators of bounded variation. For the limit: $\theta<H^{-1}(1)$ gives $\inf_{[0,\theta]}\Hb=\Hb(\theta)>0$; for multistate assume (8.6). For the estimator: $\sup_{[0,\theta]}|\overline H^{(n)}-\Hb|\to0$ a.s.\ implies $\inf_{[0,\theta]}\overline H^{(n)}\ge\Hb(\theta)/2>0$ for all large $n$ a.s.
+\item \emph{Inputs converge} uniformly (\S\ref{sec:unif}).
+\item \emph{Apply} the extended continuous mapping theorem; for KM/AJ apply it a second time with the product integral (\rf{Lemma 1.12}{36}, \rf{Lemma 1.13}{36}).
 \end{enumerate}
-Out-of-bag: $\pr(i\notin T^{*b})=(1-\frac1n)^n\approx e^{-1}\approx0.368$.
-\end{tmpl}
 
-\begin{tmpl}{T10. Identify the limit covariance}
+\textbf{Plug-in variance estimators} use the same move plus algebra for products (your Exercise 7.12): if $V^{(n)}=c_n\,g(\overline H^{(n)},\Ln)$ and $V=c\,g(\Hb,\Lambda)$, then
+\[
+\sup|V^{(n)}-V|\le c_n\sup|g(\overline H^{(n)},\Ln)-g(\Hb,\Lambda)|+|c_n-c|\sup|g(\Hb,\Lambda)|,
+\]
+and for squares $|a^2-b^2|\le|a-b|\,|a+b|$.
+
+\seen{\rf{Thm 7.1}{293}, \rf{Prop 7.2}{300}, \rf{Prop 7.3}{302}, \rf{Thm 7.6}{305}, \rf{Thm 8.1}{368}, \rf{Prop 8.5}{379}, \rf{Thm 8.7}{381}; Exercise 7.12; 25/26 P3.1.}
+
+\subsection{Donsker classes by bracketing \textnormal{[core]}}\label{sec:bracket}
+
+\textbf{Use it when} you need weak convergence of a whole empirical process $t\mapsto\sqrt n(\frac1n\sum f_t(X_i)-\E f_t(X))$ in $\ell^\infty$.
+
+\textbf{The idea.} Bracketing CLT \rf{Thm 1.19}{38}: a class is Donsker if $J_{[\,]}=\int_0^1\sqrt{\log N_{[\,]}(\varepsilon,\mathcal F,L^2(P))}\,d\varepsilon<\infty$. Since $\int_0^1\sqrt{\log(C/\varepsilon^k)}\,d\varepsilon<\infty$ for any $C,k$ (Exercise 1.12), it is enough to cover the class with \emph{polynomially many} $\varepsilon$-brackets. For index sets in $\R$ you get these from a grid on which a monotone ``budget function'' increases by less than $\varepsilon^2$ per step.
+
+\textbf{Three standard constructions.}
+\begin{enumerate}
+\item \emph{Indicators} $\{\1(\cdot\le t)\}$ (\rf{Thm 1.22}{44}, \rf{Thm 7.2}{296}). Choose $-\infty=t_0<\dots<t_k=\infty$ with $F(t_j-)-F(t_{j-1})<\varepsilon^2$; include jump points larger than $\varepsilon^2$ in the grid. Brackets $[\1(\cdot\le t_{j-1}),\1(\cdot<t_j)]$ have $\|u-l\|_{L^2}^2=F(t_j-)-F(t_{j-1})<\varepsilon^2$; add singletons at grid points. Then $N_{[\,]}\le C/\varepsilon^2$ (at most $\lceil2/\varepsilon^2\rceil$ intervals, because $F$ goes from $0$ to $1$). For $\1(W\le t)\delta$ use $H_1$ as budget.
+\item \emph{Bivariate indicators} (Exercise 1.14): choose marginal grids with $\delta=\varepsilon^2/2$ steps and brackets $[\1_{[0,s_{i-1}]\times[0,t_{j-1}]},\1_{[0,s_i)\times[0,t_j)}]$. Because the indicators are nested, $\|u-l\|^2=H(s_i-,t_j-)-H(s_{i-1},t_{j-1})$, bounded by the sum of the two marginal increments $\le\varepsilon^2$. Number of brackets $\le C/\varepsilon^4$, still polynomial.
+\item \emph{Counting processes} (\rf{Thm 8.2}{371}): the budget is $F_{jk}(t)=\E[N(t\wedge R)N(\theta\wedge R)]$, non-decreasing from $0$ to $\E[N(\theta\wedge R)^2]<\infty$. Because $0\le N(t-)-N(s)\le N(\theta)$,
+\[
+\|N(t-)-N(s)\|_{L^2}^2\le\E[(N(t-)-N(s))N(\theta)]=F_{jk}(t-)-F_{jk}(s),
+\]
+so a grid with $F_{jk}$-increments below $\varepsilon^2$ gives $L^2$-brackets of width $\varepsilon$ and $N_{[\,]}\le C/\varepsilon^2$. This is where the second-moment assumption $\E N_{jk}(t)^2<\infty$ is used.
+\end{enumerate}
+\textbf{Kernel-weighted (changing) classes}: the summands depend on $n$, so Donsker does not apply; use the bracketing CLT for changing classes \rf{Thm 1.20}{38}, whose conditions (envelope $O(1)$, Lindeberg-type condition, bracketing integral) are checked the same way (Thm 2.8, \S8.2.4; lecture 13A: ``not Donsker but array bracketing CLT'').
+\seen{\rf{Thm 1.22}{44}, \rf{Thm 7.2}{296}, \rf{Thm 8.2}{371}, \rf{Thm 8.3}{371}; Exercises 1.12, 1.14; 24/25 P3.4.}
+
+\subsection{Joint process convergence: the Stacking Lemma \textnormal{[core]}}\label{sec:stack}
+
+\textbf{Use it when} two (or more) processes each converge and you need them jointly, typically to feed a map of several arguments (NA needs $\overline H^{(n)}$ and $\Hon$ together).
+
+\textbf{The tool.} Stacking Lemma \rf{Lemma 1.8}{27}: if $X_n\dto X$ in $\ell^\infty(T)$ and $Y_n\dto Y$ in $\ell^\infty(S)$ with tight limits, and every joint fidi $(X_n(t_1),\dots,X_n(t_k),Y_n(s_1),\dots,Y_n(s_l))$ converges, then $(X_n,Y_n)\dto(X,Y)$ jointly.
+
+\textbf{Steps.} (1) Each marginal process converges (Donsker, \S\ref{sec:bracket}); Gaussian limits from Donsker classes are tight. (2) Joint fidis: the stacked vector is $\sqrt n$ times a centred average of bounded (or square-integrable) iid vectors, so Laplace's CLT (or Cramér--Wold + Lindeberg) gives a normal limit whose covariances are covariances of the summands (\rf{Lemma 7.1}{296}: $H(t_i\wedge t_j)-H(t_i)H(t_j)$, $H_1(t\wedge s)-H(t)H_1(s)$, \dots). (3) Apply Lemma 1.8.
+\textbf{Slutsky for processes} (Exercise 1.13, \rf{Lemma 1.9}{28}) is the special case where $Y_n\dto c$: the constant is tight (a closed ball has mass $1$), and the joint fidis follow from finite-dimensional Slutsky after Cramér--Wold and the continuous projection $x\mapsto(x(t_1),\dots,x(t_k))$.
+\seen{\rf{Thm 7.3}{296}, \rf{Thm 8.4}{372}, \rf{Thm 8.10}{391}; Exercise 1.13; 24/25 P3.4; lecture 13A.}
+
+\subsection{Computing Hadamard derivatives \textnormal{[core]}}\label{sec:hadamard}
+
+\textbf{Use it when} an exam asks ``show that $\phi$ is Hadamard differentiable and find $\phi'$'' (25/26 P3.1, Exercise 1.15), or before any functional $\delta$-method.
+
+\textbf{The definition as a checklist} (\rf{Def 1.12}{28}). Fix $\theta$ in the domain, an arbitrary scalar sequence $t_n\to0$ and functions $h_n\to h$ \emph{uniformly} with $\theta+t_nh_n$ in the domain. Show
+\[
+\Big\|\frac{\phi(\theta+t_nh_n)-\phi(\theta)}{t_n}-\phi'_\theta(h)\Big\|_\infty\to0,
+\]
+with $\phi'_\theta$ continuous and linear. The uniformity in $h_n$ is what distinguishes Hadamard from directional (G\^ateaux) differentiability, and is what the $\delta$-method needs (in the proof, $h_n=r_n(X_n-\theta)$ is random and only converges in law).
+
+\textbf{Pointwise maps $\phi(F)=\varphi\circ F$} (\rf{Lemma 1.10}{31}(2), Exercise 1.15). Use a first-order Taylor/mean-value expansion that is \emph{uniform} in the argument. For $\varphi(x)=-\log(1-x)$:
+\[
+\frac{\phi(f+t_nh_n)-\phi(f)}{t_n}=-\frac1{t_n}\log\Big(1-\frac{t_nh_n}{1-f}\Big)=\frac{h_n}{1-f}+o(1)\ \text{uniformly},
+\]
+because $\|t_nh_n/(1-f)\|_\infty\le t_n\|h_n\|_\infty/(1-\sup f)\to0$; this is why the domain is $\{f:\sup_{[0,T]}f<1\}$ and why you choose $T$ with $F(T)<1$. Answer: $\phi'_f(h)=h/(1-f)$.
+
+\textbf{Linear maps} (\rf{Prop 1.2}{29}) are their own derivative: $F\mapsto\int F w$, $F\mapsto\int_0^\cdot F$. Bound $\|\int(h_n-h)w\|\le\tau\|w\|_\infty\|h_n-h\|_\infty$.
+
+\textbf{The integral map} \rf{Lemma 1.11}{34} $g(F_1,F_2)=\int_{(-\infty,\cdot]}\psi(F_1)\,dF_2$:
+\[
+g'_{(F_1,F_2)}(h_1,h_2)(x)=\big[h_2\,\psi(F_1)\big]_{-\infty}^{x}-\int_{(-\infty,x]}h_2(s-)\,d\psi(F_1(s))+\int_{(-\infty,x]}\psi'(F_1)\,h_1\,dF_2 .
+\]
+Read it as a product rule: perturb the integrator ($h_2$, moved onto the integrand by integration by parts so that $h_2$ need not have bounded variation), plus perturb the integrand ($\psi'(F_1)h_1$). Special cases:
 \begin{itemize}
-\item Empirical averages of indicators: $\Cov(\1_A,\1_B)=\pr(A\cap B)-\pr(A)\pr(B)$. Uncensored occupation: $\Var\gamma_j(t)=p_j(t)(1-p_j(t))$, $\Cov(\gamma_j(t),\gamma_k(s))=\pr(Z_t=j,Z_s=k)-p_j(t)p_k(s)$ \rf{}{374}.
-\item Martingale-type limits: disjoint increments are uncorrelated, so $\Var\int g\,dU=\int g^2\,d\nu_U$ (\rf{Prop 7.1}{298} proof, \rf{Lemma 7.2}{298}: $\nu_U(du)=\Hb(u-)(1-\Delta\Lambda(u))d\Lambda(u)$).
-\item NA: $\Cov(\mathbb W(s),\mathbb W(t))=\int_{[0,s\wedge t]}\frac{1-\Delta\Lambda(u)}{\Hb(u-)}d\Lambda(u)$ ($=\int_0^{s\wedge t}\lambda/\Hb$ if continuous). \quad KM: $\Fb(s)\Fb(t)\int_{(0,s\wedge t]}\frac{d\Lambda(u)}{\Hb(u-)(1-\Delta\Lambda(u))}$ \rf{Thm 7.5}{301}. Multistate NA: $\Var\zeta_{jk}(t)=\int_0^tq_{jk}(ds)/p_j^c(s-)$ \rf{Prop 8.4}{378}.
-\item Differences of a process: $\Var(X(b)-X(a))=\sigma(b,b)+\sigma(a,a)-2\sigma(a,b)$; for $\mathbb W$ this is $\int_a^b\lambda/\Hb$ (25/26 P3.4).
-\item Plug-in consistency: continuous map of uniformly consistent estimators (\rf{Prop 7.2}{300}, \rf{Prop 7.3}{302}, \rf{Prop 8.5}{379}); Greenwood \rf{Remark 7.3}{303}.
+\item $\psi=\mathrm{id}$, $F_1$ deterministic ($h_1=0$): $g'(0,h_2)=[h_2F_1]-\int h_2(s-)dF_1(s)$. If $F_1$ vanishes at both ends (a compactly supported kernel), only $-\int h_2(s-)\,dF_1(s)$ remains (25/26 P3).
+\item $\psi(u)=1/u$: the Nelson--Aalen map; $\psi'(u)=-1/u^2$ produces the term $\int\mathbb G(s-)/\Hb(s-)^2\,dH_1$ in $\mathbb W$ (\rf{Thm 7.4}{297}).
 \end{itemize}
-\end{tmpl}
+\textbf{Product integral} \rf{Lemma 1.12}{36}: $\phi'_F(h)=\int_{(0,\cdot]}\phi(F)(0,u-)\,\phi(F)(u,\cdot]\,dh(u)$; matrix version \rf{Lemma 1.13}{36}. \textbf{Chain rule} \rf{Thm 1.16}{29} for compositions; ratios and inverses in \rf{Prop 1.2}{29}, \rf{Lemma 1.10}{31}.
+\textbf{Tangential differentiability} (\rf{Remark 1.6}{36}): you only need the derivative in directions where the limit process lives (usually continuous functions), so jumps in $h$ outside $D_0$ are irrelevant.
+\seen{Exercises 1.15, 1.17, 1.21, 2.9; 25/26 P3.1.}
 
-\begin{trap}{Common traps}
+\subsection{The functional $\delta$-method and identifying the limit \textnormal{[core]}}\label{sec:fdelta}
+
+\textbf{Use it when} an estimator is $\phi(\text{empirical process})$ and you want its weak limit.
+
+\textbf{The pipeline} (this is \S7.2.2 and \S8.1.4 in one box).
+\begin{enumerate}
+\item Building blocks converge jointly: Donsker classes (\S\ref{sec:bracket}) + Stacking Lemma (\S\ref{sec:stack}).
+\item Rearrange with the continuous mapping theorem: e.g.\ $(x,y)\mapsto(-x,y)$ turns $\sqrt n(\Hn-H,\Hon-H_1)$ into $\sqrt n(\overline H^{(n)}-\Hb,\Hon-H_1)\dto(-\mathbb G,\mathbb G_1)$.
+\item Check: $\phi$ Hadamard differentiable at the limit, tangentially to where the limit lives (\S\ref{sec:hadamard}); the limit is tight; estimator and target are in the domain (with probability tending to one).
+\item Apply \rf{Thm 1.17}{36}: $r_n(\phi(X_n)-\phi(\theta))\dto\phi'_\theta(X)$. Proof idea: $g_n(h)=r_n(\phi(\theta+h/r_n)-\phi(\theta))\to\phi'_\theta(h)$ whenever $h_n\to h$, so the extended continuous mapping theorem applies to $g_n(r_n(X_n-\theta))$.
+\item Evaluate $\phi'_\theta(X)$ explicitly; then compute its covariance.
+\end{enumerate}
+
+\textbf{Identifying the covariance.}
 \begin{itemize}
-\item Dini gives only $\pto$ and needs a continuous limit; abstract GC gives $\asto$ but needs a.s.\ convergence at $x$ \emph{and} $x-$.
-\item Stay on $[0,\theta]$ with $\theta<H^{-1}(1)$ (survival) or below the right end of the support of $R$ and with (8.6) (multistate); say why denominators stay away from $0$.
-\item Weak convergence does not give convergence of moments; uniform integrability is needed.
-\item Under censoring $\bar W$ estimates $\E[Z\wedge C]<\E Z$, and $p_j^{(n)}$ estimates $p_j^c=\pr(Z_t=j)\pr(t<R)$, not $p_j$.
-\item The functional $\delta$-method needs the limit $X$ to be \emph{tight} with values in $D_0$; Gaussian limits from Donsker classes are tight.
-\item In ratios, show the denominator converges to a strictly positive constant before using Slutsky.
+\item \emph{Linear in Gaussian processes}: plug in covariances of the building blocks. Uncensored occupation: $\Var\gamma_j(t)=p_j(t)(1-p_j(t))$, directly from iid indicators.
+\item \emph{Ratio to a deterministic function}: Exercise 1.15(b): $\Cov\big(\frac{B(F(s))}{1-F(s)},\frac{B(F(t))}{1-F(t)}\big)=\frac{F(s\wedge t)-F(s)F(t)}{(1-F(s))(1-F(t))}=\frac{F(s\wedge t)}{1-F(s\wedge t)}=:V(s\wedge t)$, so the limit is a time-changed Brownian motion $\mathbb W\circ V$.
+\item \emph{Martingale-type integrals}: disjoint increments are uncorrelated, so $\Var\int g\,dU=\int g^2\,d\nu_U$ with $\nu_U(du)=\Hb(u-)(1-\Delta\Lambda(u))\,d\Lambda(u)$ (\rf{Lemma 7.2}{298}, \rf{Prop 7.1}{298}). This gives $\Cov(\mathbb W(s),\mathbb W(t))=\int_{[0,s\wedge t]}\frac{1-\Delta\Lambda}{\Hb(u-)}d\Lambda$. (Study guide: 7.2 ``no variance proofs'' -- know the result and this one-line reason.)
+\item \emph{Differences}: $\Var(X(b)-X(a))=\sigma(b,b)+\sigma(a,a)-2\sigma(a,b)$; for $\mathbb W$ this is $\int_a^b\lambda/\Hb$ (25/26 P3.4).
+\end{itemize}
+\textbf{Kernel-weighted integrands}: the functional $\delta$-method needs a fixed map; if the integrand depends on $n$ (kernel hazard with $h_n\to0$) you cannot apply it directly (lecture 11A), and the proof switches to linearisation + Lindeberg (\S\ref{sec:lindeberg}). With $h$ fixed, the $\delta$-method works (25/26 P3).
+\seen{\rf{Thm 7.4}{297}, \rf{Thm 7.5}{301}, \rf{Thm 8.5}{372}, \rf{Thm 8.6}{373}, \rf{Thm 8.11}{391}; Exercises 1.15, 2.9; 25/26 P3.2.}
+
+\subsection{Truncation and approximation \textnormal{[often]}}\label{sec:trunc}
+
+\textbf{Use it when} the target lives on an unbounded domain but your uniform results only hold on compacts: Kaplan--Meier integrals $\int_0^\infty\vartheta\,dF^{(n)}_\infty$, the IPCW mean (24/25 P2.4), tails of heavy-tailed sums.
+
+\textbf{Steps} (\rf{Prop 7.4}{304}).
+\begin{enumerate}
+\item Split at $M$ (with $F(\{M\})=0$, $M<H^{-1}(1)$): $T_n=T_n^{\le M}+R_n^M$, $T=T^{\le M}+r^M$.
+\item \emph{Body, fixed $M$}: $T_n^{\le M}\to T^{\le M}$ by uniform convergence on $[0,M]$ + continuity of the integral. For $\vartheta(x)=x$, integrate by parts: $|\int_0^Mx\,d(\Fn-F)|\le2M\sup_{[0,M]}|\Fn-F|$.
+\item \emph{Tail, uniformly in $n$}: Markov's inequality and a bound on $\E R_n^M$ that does not depend on $n$ (here \rf{Lemma 7.3}{303}: $\E\int_{(M,\infty)}\vartheta\,dF^{(n)}\le\int_{(M,\infty)}\vartheta\,dF$). So $\sup_n\pr(R_n^M>\eta)\le r^M/\eta$.
+\item \emph{Tail of the target}: $r^M\to0$ by dominated or monotone convergence since $\E\vartheta(Z)<\infty$.
+\item \emph{Combine}: $\pr(|T_n-T|>\varepsilon)\le\pr(|T_n^{\le M}-T^{\le M}|>\varepsilon/3)+\pr(R_n^M>\varepsilon/3)+\1(r^M>\varepsilon/3)$. Take $\limsup_n$ for fixed $M$, then $M\to\infty$. Equivalently cite \rf{Thm 1.5}{10} with $Y^{(k)}_n=T_n^{\le k}$ and Lemma 1.2(3).
+\end{enumerate}
+\begin{why}
+The point of the uniform-in-$n$ tail bound is that you cannot exchange $\lim_n$ and $\lim_M$ for free. Theorem 1.5 is exactly the statement that ``$\lim_k\limsup_n$ of the approximation error is $0$'' suffices.
+\end{why}
+
+\subsection{Bootstrap arguments \textnormal{[core]}}\label{sec:boot}
+
+\textbf{Use it when} a question puts a $*$ on an estimator.
+
+\textbf{(a) The conditioning argument} (Prop 6.1, your Exercise 6.3, flagged ``need conditioning argument''). The bootstrap sample is $X_i^*=X_{\tau_i}$ with $\tau_1,\dots,\tau_n$ iid uniform on $\{1,\dots,n\}$ and independent of the data. Freeze the data at $X=x$; since $\tau\perp X$, probabilities given $X=x$ are computed over $\tau$ alone (\rf{Lemma 6.1}{238}):
+\[
+\pr(X_1^*\in A_1,\dots,X_n^*\in A_n\mid X=x)=\sum_{k_1,\dots,k_n}\frac1{n^n}\prod_i\1(x_{k_i}\in A_i)=\prod_i\Big(\frac1n\sum_k\1(x_k\in A_i)\Big),
+\]
+which shows conditional independence and that each $X_i^*$ has law $P^{(n)}$ given the data.
+
+\textbf{(b) Multinomial representation} (\rf{}{241}): $\sum_if(X_i^*)=\sum_kM_{nk}f(X_k)$ with $(M_{n1},\dots,M_{nn})\sim\text{Mult}(n;\frac1n,\dots,\frac1n)$ independent of the data. Moments: $\E M=1$, $\Var M=1-\frac1n$, $\Cov(M_{ni},M_{nj})=-\frac1n$; the last via \rf{Prop 6.2}{239}(2): $M_{n1}\mid M_{n2}\sim\text{Bin}(n-M_{n2},\frac1{n-1})$. Proof of Prop 6.2(2) (Exercise 6.4): ratio of multinomial densities, after lumping all outcomes in $A$ into one category.
+
+\textbf{(c) Consistency} (\rf{Lemma 6.2}{241}, \rf{Prop 6.3}{242}): $\E[(\sum(M_{ni}-1)Z_i)^2]=(n-1)\Var Z_1$, so $\E(\hat\mu^*-\hat\mu)^2=O(1/n)$; Chebyshev gives $\hat\mu^*-\hat\mu\pto0$; add the SLLN for $\hat\mu$. Conditional moments: $\E[\hat\mu^*\mid X]=\hat\mu$, $\Var(\hat\mu^*\mid X)=\hat\sigma^2/n$.
+
+\textbf{(d) Uniform and functional bootstrap}: pointwise by (c) applied to indicators/counts (finite second moments), uniform by Dini (only $\pto$ available, continuous limits assumed), then continuous maps (\S\ref{sec:cmt}). ``Copy the proof of Theorem 7.1 / 8.1, replacing a.s.\ by in probability, Lemma 1.5 by Theorem 1.15 and the SLLN by Proposition 6.3.''
+
+\textbf{(e) Parametric bootstrap and bagging} (Practical 6.2): use the law of total variance, $\Var(\hat\beta_{bag})=\E\Var(\hat\beta_{bag}\mid Y)+\Var\E(\hat\beta_{bag}\mid Y)=\sigma^2(X^\top X)^{-1}(1+\frac1B)$ for OLS: bagging a linear estimator adds Monte Carlo noise and removes nothing; it helps unstable (non-linear) estimators such as trees.
+\seen{\rf{Prop 6.1}{238}--\rf{Prop 6.4}{243}, \rf{Prop 7.5}{305}, \rf{Thm 7.6}{305}, \rf{Prop 8.6}{381}, \rf{Thm 8.7}{381}; Exercises 6.3, 6.4; 25/26 P2.}
+
+%=====================================================================
+\section{Estimation and modelling techniques}
+
+\subsection{M-estimation: consistency and asymptotic normality \textnormal{[core]}}\label{sec:mest}
+
+\textbf{Use it when} an estimator maximises a criterion $M_n(\theta)=\frac1n\sum m(Z_i,\theta)$: MLEs (also censored and Poisson-regression ones), least squares, medians.
+
+\textbf{Consistency} via \rf{Thm 4.1}{139}: you must check three conditions.
+\begin{enumerate}
+\item \emph{(4.2) uniform convergence} $\sup_\Theta|M_n-M|\pto0$. Do not try to prove this by hand: use \rf{Lemma 4.1}{139}, which needs (i) iid data, (ii) $\Theta$ compact, (iii) $\theta\mapsto m(z,\theta)$ continuous, (iv) an integrable envelope $\sup_\Theta|m(z,\theta)|\le d(z)$, $\E d(Z)<\infty$. It also gives that $M$ is continuous. (Its proof: a finite cover of the compact $\Theta$ by balls on which $m$ oscillates little in mean, SLLN on each.)
+\item \emph{(4.3) separation} $\sup_{d(\theta,\theta_0)\ge\varepsilon}M(\theta)<M(\theta_0)$. Argument (your Exercise 4.4): $\Theta_\varepsilon=\{\theta\in\Theta:d(\theta,\theta_0)\ge\varepsilon\}$ is a closed subset of a compact set, hence compact; the continuous $M$ attains its sup on $\Theta_\varepsilon$ at some $\tilde\theta\ne\theta_0$; uniqueness of the maximiser gives $M(\tilde\theta)<M(\theta_0)$. Uniqueness itself comes from the model: Kullback--Leibler for MLEs, $x-1-\log x\ge0$ for hazards (\rf{Thm 7.8}{309}), strict concavity for canonical GLMs (\rf{Lemma 4.3}{176}).
+\item \emph{(4.4) near-maximiser}: an exact argmax satisfies $M_n(\hat\theta)\ge M_n(\theta_0)$.
+\end{enumerate}
+
+\textbf{Asymptotic normality} via \rf{Thm 4.2}{140}: four conditions.
+\begin{enumerate}
+\item consistency (above); and $\theta_0$ must be an \emph{interior} point;
+\item $M_n$ is $C^2$ on a neighbourhood $N$ of $\theta_0$;
+\item $\sqrt n\nabla M_n(\theta_0)\dto N(0,\Sigma)$: Laplace CLT once you know $\E\nabla m(Z,\theta_0)=0$ (tower property, e.g.\ $\E[e\mid X]=0$; or the score identity) and $\E\|\nabla m\|^2<\infty$; $\Sigma=\Var\nabla m(Z,\theta_0)$;
+\item $\sup_N\|\nabla^2M_n-H\|\pto0$ with $H$ continuous and nonsingular at $\theta_0$: apply Lemma 4.1 \emph{entrywise} on a closed ball inside $N$. The envelope for the Hessian entries is where moment assumptions are used (Exercise 4.4: terms like $|X|^k(1+e^{\tau X})^j$ are integrable by the mgf assumption).
+\end{enumerate}
+Result: $\sqrt n(\hat\theta-\theta_0)\dto N(0,H_0^{-1}\Sigma H_0^{-1})$. For MLEs $H_0=-I(\theta_0)=-\Sigma$ (\rf{Lemma 4.2}{145}) and the variance is $I(\theta_0)^{-1}$. For least squares with $\E[e^2\mid X]=1$: $H_0=-2A$, $\Sigma=4A$ with $A=\E[gg^\top]$, $g=\nabla\tilde m$, so the limit is $N(0,A^{-1})$; nonsingularity is $\det A\neq0$ (Cauchy--Schwarz shows $\det A\ge0$).
+\textbf{Deterministic Hessians} (exponential families, Exercise 4.6): $\nabla^2M_n=-A''(\theta)$ is non-random, so condition 4 is trivial and the limit is $N(0,1/A''(\theta_0))$.
+\seen{\rf{Thm 4.3}{146}, \rf{Thm 4.4}{176}, \rf{Thm 7.8}{309}, \rf{Thm 7.9}{309}, \rf{Thm 8.19}{410}, \rf{Thm 8.20}{411}; Exercises 4.3, 4.4, 4.6, 4.7. Study guide: 4.1 fully; 4.3.1--4.3.3 without proofs.}
+
+\subsection{Building likelihoods for incomplete data \textnormal{[core]}}\label{sec:lik}
+
+\textbf{The principle}: the likelihood is the joint density of what you \emph{observe}, and factors that do not depend on the parameter can be dropped (non-informative censoring/truncation).
+
+\begin{itemize}
+\item \textbf{Right censoring} (Exercises 4.2(b), 7.2(d)): $\pr(W\in dz,\delta=1)=f(z)\Gb(z)\,dz$ and $\pr(W\in dz,\delta=0)=\Fb(z)g(z)\,dz$ (independence of $Z$ and $C$, conditioning on one of them). The $G$-factors do not involve $\theta$, so
+\[
+\ell_n(\theta)=\sum_i\{\delta_i\log f(W_i\mid\theta)+(1-\delta_i)\log\Fb(W_i\mid\theta)\}=\sum_i\{\delta_i\log\lambda(W_i\mid\theta)-\Lambda(W_i\mid\theta)\}
+\]
+using $f=\lambda\Fb$ and $\Fb=e^{-\Lambda}$. Deterministic censoring times give the same likelihood.
+\item \textbf{Left truncation} (Exercise 4.2(a)): divide by $\Fb(L_i\mid\theta)$, i.e.\ replace $\Lambda(W_i)$ by $\Lambda(W_i)-\Lambda(L_i)$.
+\item \textbf{Interval censoring with truncation} (Exercise 7.14): contribution $\pr(L_i<Z\le R_i\mid Z>U_i)=\sum_{\tau_k\in A_i}p_k/\sum_{\tau_k>U_i}p_k$ (Turnbull).
+\item \textbf{Multistate} (Exercise 8.1(b)): $\ell=\sum_jB_j\log\pi_j+\sum_i\sum_{j\ne k}\{\int\log\mu_{jk}\,dN^i_{jk}-\int I^i_j\mu_{jk}\,ds\}$; for alive--dead it collapses to the survival likelihood because $\int_0^{R}\log\lambda\,dN=\delta\log\lambda(W)$ and $\int_0^RI\lambda=\Lambda(W)$.
+\item \textbf{Piecewise-constant rates = Poisson} (\S7.3.3, Exercise 8.7): grouping by interval gives $\sum_k\{O(k)\log\lambda_k-\lambda_kE(k)\}$, a Poisson log-likelihood with offset $\log E(k)$. With covariates $\mu=e^{x^\top\beta}$: score $\sum(O-Ee^{x^\top\beta})x$, Hessian $-\sum Ee^{x^\top\beta}xx^\top$, negative definite if the design has full column rank, so the log-likelihood is strictly concave and the MLE unique if it exists.
+\end{itemize}
+
+\textbf{After the likelihood}: solve the score equation, check $\ell''<0$, compute the Fisher information per observation, use the identities $\E[\delta\varphi(W)]=\int\varphi\lambda\Hb$ and $\E\int_0^W\psi=\int\psi\Hb$ when censoring enters, and plug in $\hat\theta$ for the variance (\rf{Remark 7.5}{310}). Lecture 11A: this is formally M-estimation, not full MLE, because the censoring factors were discarded (partial likelihood).
+\seen{Examples 4.3--4.4 \rf{}{148--149}; Exercises 4.2, 7.2, 7.14, 8.1, 8.7; 25/26 P1.}
+
+\subsection{Conditioning tools: tower property, total variance, filtrations \textnormal{[often]}}\label{sec:cond}
+
+\begin{itemize}
+\item \textbf{Cross terms vanish by the tower property.} $\E[\varepsilon\,g(X)]=\E[g(X)\E[\varepsilon\mid X]]=0$. Used for scores (Exercise 4.4), permutation importance (Exercise 6.10), covariance penalties (Prop 6.5).
+\item \textbf{Martingale increments are uncorrelated.} With a filtration $\mathcal D_t\subseteq\mathcal D_{t+1}$, $\mathrm{CDR}_{t+1}=\E[C\mid\mathcal D_t]-\E[C\mid\mathcal D_{t+1}]$ has $\E[\mathrm{CDR}_{t+1}\mid\mathcal D_t]=0$; for $s<u$, $\E[\mathrm{CDR}_{s+1}\mathrm{CDR}_{u+1}\mid\mathcal D_t]=\E[\mathrm{CDR}_{s+1}\E[\mathrm{CDR}_{u+1}\mid\mathcal D_u]\mid\mathcal D_t]=0$. Hence MSEP $=\sum\Var(\mathrm{CDR})$ (Exercise 5.2).
+\item \textbf{Law of total variance/covariance.} $\Var X=\E\Var(X\mid\mathcal G)+\Var\E(X\mid\mathcal G)$ (Mack, Lemma 5.1; bagging). Uncorrelated chain-ladder factors (Exercise 5.3): $\hat f_j$ is $\mathcal B_{t,j+1}$-measurable and $\mathcal B_{t,j+1}\subseteq\mathcal B_{t,j'}$ for $j'>j$, so $\Cov(\hat f_j,\hat f_{j'}\mid\mathcal B_{t,j'})=0$, and $\E[\hat f_{j'}\mid\mathcal B_{t,j'}]=f_{j'}$ is constant, so total covariance is $0$.
+\item \textbf{Independence of rows lets you condition on your own row}: $\E[C_{i,j+1}\mid\mathcal B_{t,j}]=\E[C_{i,j+1}\mid C_{i,0},\dots,C_{i,j}]=f_jC_{i,j}$ (Mack assumption 1).
+\item \textbf{Conditional Chebyshev, then uncondition by dominated convergence} (Exercise 6.6): show $\pr(|\hat m-\E[\hat m\mid\theta,\mathcal F]|>\delta\mid\theta,\mathcal F)\to0$, then $\pr(\cdot)=\E[\pr(\cdot\mid\cdot)]\to0$ since conditional probabilities are bounded by $1$.
+\end{itemize}
+
+\subsection{Constrained optimisation and quadratic minimisation \textnormal{[occasional]}}
+\begin{itemize}
+\item \textbf{Lagrange multipliers}: minimum-variance unbiased combination of independent unbiased estimators has weights $\propto1/\sigma_h^2$ and variance $(\sum1/\sigma_h^2)^{-1}$ (\rf{Lemma 5.4}{223}); applied to $P_i=C_{i,j+1}/C_{i,j}$ with $\Var(P_i\mid\cdot)=s_j^2/C_{i,j}$ it shows chain-ladder factors are optimal (Lemma 5.2). MLE of an initial distribution: $\hat\pi_j=B_j/n$ (Exercise 8.1(c)).
+\item \textbf{Quadratic in one weight}: $R(w)=aw^2+bw+c$ with $a=\E(\hat f_1-\hat f_2)^2>0$ has unique minimiser $-b/(2a)$; the empirical version is an OLS regression without intercept (stacking, Exercise 6.9).
+\end{itemize}
+
+\subsection{Exact finite-sample computations for KM/NA \textnormal{[often]}}\label{sec:orderstat}
+\textbf{Use it when} a question asks for an identity about the estimators themselves (24/25 P2.2, Exercises 7.1--7.3, 7.11).
+\begin{itemize}
+\item Order statistics $W_{n,1}<\dots<W_{n,n}$ (no ties a.s.\ for continuous laws), concomitants $\delta_{[n,i]}$. At risk just before $W_{n,i}$: $n(1-\Hn(W_{n,i}-))=n-i+1$. NA jump: $\Delta\Ln(W_{n,i})=\delta_{[n,i]}/(n-i+1)$. KM: $1-\Fn(t)=\prod_{W_{n,i}\le t}(1-\frac{\delta_{[n,i]}}{n-i+1})$.
+\item \textbf{Product of the two KMs telescopes} (Exercise 7.3): $(1-\frac{\delta}{n-i+1})(1-\frac{1-\delta}{n-i+1})=1-\frac1{n-i+1}=\frac{n-i}{n-i+1}$, so $(1-\Fn)(1-G^{(n)})=\frac{n-k}{n}=1-\Hn$.
+\item \textbf{IPCW weights are KM jumps} (24/25 P2.2): $\frac1n\frac{\delta_{[n,i]}}{1-G^{(n)}(W_{n,i}-)}=\frac{\delta_{[n,i]}}{n-i+1}(1-\Fn(W_{n,i}-))=\Delta\Fn(W_{n,i})$.
+\item \textbf{Greenwood without ties} (Exercise 7.11): $\frac{\Delta\Ln}{(1-\Hn(\cdot-))(1-\Delta\Ln)}=\frac{n\,\delta_{[n,i]}}{(n-i+1)(n-i)}$, giving $\widehat\Var=(1-\Fn(t))^2\sum_{W_{n,i}\le t}\frac{\delta_{[n,i]}}{(n-i+1)(n-i)}$.
+\item With ties, work with distinct event times $t_j$, $d_j$ events and $Y_j$ at risk: NA jump $d_j/Y_j$, KM factor $1-d_j/Y_j$ (Exercise 7.1: draw both step functions from a table).
+\end{itemize}
+
+\subsection{Population calculations for interpretability tools \textnormal{[often]}}
+\textbf{Use it when} asked for a partial dependence function or a permutation importance in a simple model (Exercise 6.10, Test Q3).
+\begin{enumerate}
+\item \emph{Partial dependence}: fix $x_S$, integrate the \emph{model} over the marginal law of the other covariates: $\bar f_S(x_S)=\E[m(x_S,X_C)]$. With independent covariates and mean-zero components this kills every term not involving $x_S$.
+\item \emph{Permutation importance}: replace $X_j$ by an independent copy $\tilde X_j$, expand the square $\E[(Y-m(\dots,\tilde X_j,\dots))^2]$ around $Y-m(X)$, and kill the cross term by the tower property ($\E[\varepsilon\mid X,\tilde X_j]=0$). What remains is $\E[(m(X)-m(\dots,\tilde X_j,\dots))^2]$; for additive models $=\E[(g_j(X_j)-g_j(\tilde X_j))^2]=2\Var g_j(X_j)$.
+\item \emph{Symmetry shortcuts}: odd functions integrate to zero against symmetric laws ($\E\sin(x_1X_2)=0$ for $X_2\sim U(-1,1)$).
+\end{enumerate}
+
+\subsection{Heavy-tail arguments (Chapter 3, sections 3.1--3.4) \textnormal{[occasional]}}
+\begin{itemize}
+\item \textbf{Checking regular variation}: compute $\Fb(tx)/\Fb(x)\to t^{-1/\gamma}$, then confirm $\ell(x)=\Fb(x)x^{1/\gamma}$ is slowly varying (Exercises 3.4--3.5).
+\item \textbf{Potter bounds + dominated convergence} (Breiman, Exercise 3.7): pointwise limit of $\Fb(x/w)/\Fb(x)$ is $w^{1/\gamma}$; Potter (\rf{Thm 3.6}{97}) gives the integrable dominating function $C_1+C_2w^{1/\gamma+\varepsilon}$ when $\E W^{1/\gamma+\varepsilon}<\infty$.
+\item \textbf{Inclusions between tail classes} (Exercise 3.1): union bounds $\{Z_1+Z_2>z\}\subseteq\{Z_1>(1-\delta)z\}\cup\{Z_2>(1-\delta)z\}\cup\{Z_1>\delta z,Z_2>\delta z\}$, then $\delta\downarrow0$.
+\item \textbf{Hill as an integral} (Exercise 3.3): $\gamma_{n,k}=\int_1^\infty T_n(s)/s\,ds$; variance of Gaussian integrals by Fubini and the Brownian bridge covariance $s\wedge t-st$ (Exercise 3.8: $\gamma^2\int_0^1\int_0^1(\frac1s\wedge\frac1t-1)\,ds\,dt=\gamma^2$).
+\end{itemize}
+
+\subsection{How to show that something fails \textnormal{[occasional]}}
+Exams sometimes ask ``argue why X is inappropriate'' or ``show the result fails without assumption Y''.
+\begin{itemize}
+\item \emph{Identify what the naive estimator estimates instead}: $\bar W\to\E[Z\wedge C]<\E Z$ (24/25 P2.1); uncensored occupation proportions estimate $p_j^c=\pr(Z_t=j)\pr(t<R)$ under censoring (24/25 P3.2).
+\item \emph{Non-identifiability}: if $\pr(C\le\tau)=1$, the law of $(W,\delta)$ depends on $F$ only through $F|_{[0,\tau]}$, so no estimator can be consistent beyond $\tau$; at $\theta=\tau$ the KM variance $\Fb^2\int d\Lambda/(\Hb(u-)(1-\Delta\Lambda))$ blows up (Exercise 7.4).
+\item \emph{Degenerate dependence}: $Z_n=Z_1$ for all $n$ breaks Glivenko--Cantelli (Exercise 1.4); dependent censoring breaks KM (\rf{Example 7.1}{294}); a state with zero occupation breaks Nelson--Aalen (\rf{Example 8.4}{369}).
+\item \emph{Moment failures}: Borel--Cantelli II and Lindeberg computations (Exercises 1.2, 1.3); support depending on $\theta$ breaks MLE normality (Example 4.2).
+\end{itemize}
+
+%=====================================================================
+\section{Common traps}
+\begin{trap}{Checklist before you hand in}
+\begin{itemize}
+\item Dini gives only $\pto$ and needs a \emph{continuous} limit; abstract GC gives $\asto$ but needs a.s.\ convergence at $x$ \emph{and} $x-$.
+\item Every survival/multistate statement is on a compact $[0,\theta]$ with denominators bounded away from $0$; say why, for both limit and estimator.
+\item Weak convergence does not give convergence of moments (uniform integrability needed).
+\item The functional $\delta$-method needs a fixed (not $n$-dependent) map, Hadamard differentiability tangentially to where the limit lives, and a tight limit.
+\item In ratios, show that the denominator converges to a strictly positive constant before Slutsky.
+\item In truncation arguments, the tail bound must be uniform in $n$; write the order of limits.
+\item For M-estimators: compact parameter set for consistency, interior true value for normality.
+\item Bootstrap: conditional statements need the conditioning argument; unconditional ones need Lemma 6.2-type moment bounds.
+\item Name the Stacking Lemma (Lemma 1.8) whenever you go from separate to joint process convergence.
 \end{itemize}
 \end{trap}
-
-%=====================================================================
-\section{Chapter 2: smoothing (kernels)}\label{sec:ch2}
-\begin{res}{Kernel facts}
-\begin{itemize}
-\item Standard assumptions \rf{}{67--68}: $K$ bounded, bounded support, symmetric, $\int K=1$, $\int uK=0$, $\int u^2K>0$; hence all absolute moments finite. Uniform kernel $K_0=\frac12\1_{[-1,1]}$ ($\int K_0^2=\frac12$).
-\item \rf{Def 2.1}{68} Parzen--Rosenblatt $f^{(n)}(x)=\frac1{nh}\sum K(\frac{x-X_i}h)$; \rf{Def 2.2}{68} Priestley--Chao $m^{(n)}$ and Nadaraya--Watson $e^{(n)}=m^{(n)}/f^{(n)}$.
-\item \rf{Thm 2.1}{69}: $h\to0$, $nh\to\infty\Rightarrow f^{(n)}(x)\pto f(x)$ (bias $+$ variance $+$ Chebyshev). Example 2.1 \rf{}{70}: fixed $h$ gives $f^{(n)}(x)\pto(K_h*f)(x)$, inconsistent.
-\item \rf{Thm 2.2}{70}: $nh\to\infty$, $nh^5\to0\Rightarrow\sqrt{nh}(f^{(n)}(x)-f(x))\dto N(0,f(x)\int K^2)$. AMISE-optimal $h\propto n^{-1/5}$ (Example 2.2).
-\item \rf{Thm 2.3}{73} NW consistency; \rf{Thm 2.4}{75}: $\sqrt{nh}(e^{(n)}(x)-\E[Y\mid X=x])\dto N(0,\frac{\sigma^2(x)}{f(x)}\int K^2)$.
-\item Survival analogues: kernel hazard $\lambda^{(n)}=\int h^{-1}K(h^{-1}(s-\cdot))d\Ln(s)$ (7.16); \rf{Thm 7.7}{307}: $\sqrt{nh}(\lambda^{(n)}(t)-\lambda(t))\dto N(0,\lambda(t)\int K^2/\Hb(t))$.
-\end{itemize}
-\end{res}
-
-\section{Chapter 3: heavy tails (short)}
-\begin{res}{Hill estimator}
-\rf{Def 3.2}{100}: $\gamma_{n,k}=\frac1k\sum_{i=1}^k\log(Z_{n,n-i+1}/Z_{n,n-k})$. \rf{Thm 3.13}{104} consistency ($k\to\infty$, $k/n\to0$); \rf{Thm 3.14}{104}: $\sqrt k(\gamma_{n,k}-\gamma)\dto N(0,\gamma^2)$ under a bias condition. Weissman quantile \rf{Thm 3.15}{107}. Fisher--Tippett \rf{Thm 3.1}{94}; Pickands--Balkema--de Haan \rf{Thm 3.3}{96}; Karamata \rf{Thm 3.8}{98}. Pareto MLE of $\gamma$ with known scale $\theta$: $\frac1n\sum\log(Y_i/\theta)$ (Exercise 4.1), variance $\gamma^2$.
-\end{res}
-
-%=====================================================================
-\section{Chapter 4: parametric models, EDF and GLM}\label{sec:ch4}
-\begin{res}{M-estimation and MLE}
-\rf{Def 4.1}{138} M-estimator; \rf{Thm 4.1}{139}; \rf{Lemma 4.1}{139}; \rf{Thm 4.2}{140}; \rf{Def 4.2}{145} likelihood, $I(\theta_0)=\E[\ell'(Z\mid\theta_0)^2]$; \rf{Lemma 4.2}{145} $\E\ell''=-I$; \rf{Thm 4.3}{146}. See template T7. Truncation (4.6) and censoring (4.7) \rf{Def 4.3--4.4}{147--148}. Exercise 4.6: one-parameter exponential family, MLE solves $\bar Z_n=b'(\theta)$, $\sqrt n(\hat\theta-\theta_0)\dto N(0,1/b''(\theta_0))$.
-\end{res}
-
-\begin{res}{Exponential dispersion family and GLM}
-\begin{itemize}
-\item \rf{Def 4.8}{174}, eq.\ (4.8): $f(z\mid\theta,\phi)=\exp\{\frac{z\theta-b(\theta)}\phi+c(z,\phi)\}$; $\E Z=b'(\theta)$, $\Var Z=\phi\, b''(\theta)$.
-\item Examples 4.11: Normal $b=\theta^2/2$; Bernoulli $b=\log(1+e^\theta)$; Poisson $b=e^\theta$, $\phi=1$; Gamma$(\alpha,\beta)$: $\phi=1/\alpha$, $\theta=-\beta/\alpha$, $b=-\log(-\theta)$.
-\item To show membership: rewrite the density as $\exp\{(x\theta-b(\theta))/\phi+c(x,\phi)\}$, verify $\theta/\phi$ and $b(\theta)/\phi$ in the old parameters, then match $c$; check point masses separately (24/25 P1.2: $c(0,\phi)=0$ gives $e^{-\lambda}=\pr(S=0)$).
-\item \rf{Def 4.9}{175} GLM: $g(\mu_i)=X_i^\top\beta$; canonical link: $g\circ b'=\mathrm{id}$. \rf{Lemma 4.3}{176} consistency (canonical link, strictly convex $b$, $\E XX^\top>0$). \rf{Thm 4.4}{176}: $\sqrt n(\hat\beta-\beta_0)\dto N(0,I(\beta_0)^{-1})$, $I(\beta_0)=\frac1\phi\E[b''(\theta_1)\,h'(X^\top\beta_0)^2XX^\top]$, $h=(b')^{-1}\circ g^{-1}$.
-\item AIC $=-2\ell_n+2p$, BIC $=-2\ell_n+p\log n$. Pure premium with log links: $\E[ZN\mid x]=e^{x^\top\beta^Z}e^{x^\top\beta^N}$.
-\item Compound Poisson--gamma: $\sum_{i=1}^nY_i\sim\Gamma(n\gamma,c)$; $\pr(S=0)=e^{-\lambda}$; $f_S(x)=e^{-cx-\lambda}\sum_{n\ge1}(c^\gamma\lambda)^n\frac{x^{n\gamma-1}}{\Gamma(n\gamma)n!}$. Tweedie with $p\in(1,2)$ is exactly this law; being EDF it can be fitted by GLM software without separating frequency and severity.
-\item Credibility \rf{Thm 4.5}{182}: $\hat\mu=Z\bar Z+(1-Z)m$, $Z=\frac n{n+K}$, $K=\mathrm{EPV}/\mathrm{VHM}$; B\"uhlmann--Straub \rf{Thm 4.6}{183}.
-\end{itemize}
-\end{res}
-
-%=====================================================================
-\section{Chapter 5: claims reserving}\label{sec:ch5}
-\begin{res}{Chain-ladder, BF, Mack, ODP}
-\begin{itemize}
-\item $C_{i,j}=\sum_{k\le j}X_{i,k}$; reserve \rf{Def 5.1}{195}. CL factors (5.1): $\hat f_j=\sum_{i\le I-j-1}C_{i,j+1}/\sum_{i\le I-j-1}C_{i,j}$; $\hat C_{i,J}=C_{i,I-i}\prod_{j=I-i}^{J-1}\hat f_j$; reserve $\hat R_i=\hat C_{i,J}-C_{i,I-i}$.
-\item BF \S5.1.3 \rf{}{196}: $\hat\kappa_j=\prod_{l=0}^{j-1}\hat f_l/\prod_{l=0}^{J-1}\hat f_l=1/\prod_{l=j}^{J-1}\hat f_l$ (fraction developed); $\hat C^{BF}_{i,J}=C_{i,I-i}+(1-\hat\kappa_{I-i})\hat\mu_i=\hat\kappa\,\hat C^{CL}_{i,J}+(1-\hat\kappa)\hat\mu_i$ (5.2).
-\item Mack (5.4): $\E[C_{i,j+1}\mid C_{i,0..j}]=f_jC_{i,j}$, $\Var(\cdot)=s_j^2C_{i,j}$, independent accident years. \rf{Lemma 5.1}{198}: $\E[C_{i,J}\mid\mathcal D]=C_{i,I-i}\prod f_j$, $\Var=\E[C_{i,J}\mid\mathcal D]^2\sum_j\frac{s_j^2/f_j^2}{\E[C_{i,j}\mid\mathcal D]}$. $\hat s_j^2$ (5.6). \rf{Lemma 5.2}{200}: $\hat f_j$ unbiased, uncorrelated, optimal, $\Var(\hat f_j\mid\cdot)=s_j^2/\sum_lC_{l,j}$.
-\item MSEP (5.3) = conditional variance + squared bias $\approx(\hat C^{CL}_{i,J})^2\sum_{j=I-i}^{J-1}\frac{\hat s_j^2}{\hat f_j^2}\Big(\frac1{\hat C^{CL}_{i,j}}+\frac1{\sum_{l\le I-j-1}C_{l,j}}\Big)$ \rf{}{202}.
-\item Cross-classified/Tweedie \S5.2.1 \rf{}{207}: $\E X_{i,j}=\eta_j\mu_i$, $\Var=\phi(\eta_j\mu_i)^p$; $p=1$ ODP, $p\in(1,2)$ compound Poisson--gamma, $p=2$ gamma. \rf{Thm 5.1}{212}: ODP with $\sum\eta_j=1$ reproduces CL ultimates and reserves.
-\end{itemize}
-\end{res}
-\begin{note}{Worked: Test question 2 ($\hat\kappa_1$)}
-Cumulative rows: $(40,60,80,100)$, $(30,45,60)$, $(50,75,100)$, $(20,40)$, $(60,120)$, $(80)$. $\hat f_0=340/200=1.7$, $\hat f_1=240/180=4/3$, $\hat f_2=100/80=5/4$. $\hat\kappa_1=1/(\hat f_1\hat f_2)=3/5$, answer (a).
-\end{note}
-
-%=====================================================================
-\section{Chapter 6: statistical learning}\label{sec:ch6}
-\begin{res}{Errors, CV, covariance penalties}
-\begin{itemize}
-\item \rf{Defs 6.1--6.3}{231} test/expected test/training error. OOB estimator and .632 rule \rf{}{237}.
-\item \rf{Prop 6.5}{244}: $\E[\mathrm{Err}_i]=\E[\mathrm{err}_i]+2\Cov(\hat\mu_i,Y_i)$. Exercise 6.1: OLS $\Rightarrow\widehat{\mathrm{Err}}=\mathrm{err}+2\sigma^2p/n$ (trace of hat matrix $=p$).
-\item \textbf{Exercise 6.2} (LOOCV shortcut) -- see \S\ref{sec:flagged}.
-\end{itemize}
-\end{res}
-\begin{res}{Bootstrap mathematics (\S6.1.4)}
-\rf{Prop 6.1}{238} (given data, $X_j^*$ iid from $P^{(n)}$); \rf{Cor 6.1}{238}; \rf{Lemma 6.1}{238} (conditional expectations); \rf{Prop 6.2}{239} (multinomial); \rf{Lemma 6.2}{241}; \rf{Prop 6.3}{242} ($\E Z^2<\infty$: $\hat\mu^*\pto\mu$; $\E Z^4<\infty$: $(\hat\sigma^2)^*\pto\sigma^2$); \rf{Prop 6.4}{243} ($\sqrt n$-rates). Template T9.
-\end{res}
-\begin{res}{Trees, forests, interpretation}
-\begin{itemize}
-\item Average of $B$ identically distributed predictors with variance $\sigma^2$, pairwise correlation $\rho$: $\rho\sigma^2+\frac{1-\rho}B\sigma^2$ \rf{}{261}. Random forests lower $\rho$ by randomising splits (fewer candidate variables $m$ or split points): less correlated trees and faster fitting, at the cost of higher variance per tree. By this reasoning Test Q1 is (b); a larger $B$ is what lowers Monte Carlo variability.
-\item Permutation importance \rf{}{274}: $I_j^{perm}=\frac1{n_V}\sum L(Y_i,f(\dots,X_{\pi(i)j},\dots))-\frac1{n_V}\sum L(Y_i,f(X_i))$; drop-column, split-based and SHAP importances \rf{}{274--275}.
-\item Partial dependence \rf{}{276}: $f_S(x_S)=\int f(x_S,x)\,d(P\circ X_C^{-1})(x)$, estimated by $\frac1n\sum_if(x_S,x_{iC})$; average of ICE curves; not $\E[f\mid X_S]$.
-\item Exercise 6.10 and examples: \S\ref{sec:flagged}.
-\end{itemize}
-\end{res}
-
-%=====================================================================
-\section{Chapter 7: survival analysis}\label{sec:ch7}
-\begin{res}{Setup and identities (\S7.1.1, \rf{}{289})}
-$W=Z\wedge C$, $\delta=\1(W=Z)$, $Z\sim F$, $C\sim G$, $W\sim H$, $H_1(t)=\pr(W\le t,\delta=1)$, $\Hb=1-H$. Entirely random censoring: $Z\perp C$.
-\[
-1-H=(1-F)(1-G)\ \ (7.5),\qquad H_1(t)=\int_{[0,t]}(1-G(s-))\,dF(s),
-\]
-\[
-\Lambda(t)=\int_{[0,t]}\frac{dF(s)}{1-F(s-)}=\int_{[0,t]}\frac{dH_1(s)}{1-H(s-)}\ \ (7.6),
-\]
-$1-F=\prodi(1-d\Lambda)$ (7.4); continuous case $\Fb=e^{-\Lambda}$, $f=\lambda\Fb$. Exercise 7.2 proves these; Exercise 7.3: $1-\Hn=(1-\Fn)(1-G^{(n)})$ (no ties, $G(0)=0$).
-\end{res}
-
-\begin{res}{Estimators}
-\begin{itemize}
-\item \rf{Def 7.1}{290} NA: $\Ln(t)=\int_{[0,t]}\frac{d\Hon(s)}{1-\Hn(s-)}$, $\Hn=\frac1n\sum\1(W_i\le t)$, $\Hon=\frac1n\sum\1(W_i\le t)\delta_i$.
-\item \rf{Def 7.2}{290} KM: $1-\Fn(t)=\prod_{s\le t}(1-\Delta\Ln(s))=\prod_{W_{n,i}\le t}\big(1-\frac{\delta_{[n,i]}}{n-i+1}\big)$ (no ties). Censoring KM $G^{(n)}$: replace $\delta$ by $1-\delta$.
-\item \textbf{KM jumps} (no ties; Exercise 7.6 weights):
-$\Delta\Fn(W_{n,i})=\frac{\delta_{[n,i]}}{n-i+1}\prod_{j<i}\big(\frac{n-j}{n-j+1}\big)^{\delta_{[n,j]}}$, and $\prod_{j<i}\frac{n-j}{n-j+1}=\frac{n-i+1}n$. Consequently $\frac1n\frac{\delta_{[n,i]}}{1-G^{(n)}(W_{n,i}-)}=\Delta\Fn(W_{n,i})$: IPCW $=$ KM weights (24/25 P2.2).
-\item Left truncation \rf{Def 7.4}{293}: risk set $Y^{(n)}(t)=\frac1n\sum\1(L_i<t\le W_i)$.
-\end{itemize}
-\end{res}
-
-\begin{res}{Limit theorems for NA and KM (\S7.2)}
-\begin{itemize}
-\item \rf{Thm 7.1}{293} strong uniform consistency on $[0,\theta]$, $\theta<H^{-1}(1)$ (abstract GC + Lemma 1.11 + CMT + Lemma 1.12). \rf{Cor 7.1}{295} global version for $F^{(n)}_\infty$. Example 7.1: dependent censoring can break it.
-\item \rf{Thm 7.2}{296} $\{\1_{[0,t]}\}$, $\{\1_{[0,t]}(x)y\}$ Donsker; \rf{Lemma 7.1}{296} fidis; \rf{Thm 7.3}{296} joint $(\mathbb G,\mathbb G_1)$.
-\item \rf{Thm 7.4}{297} NA: $\sqrt n(\Ln-\Lambda)\dto\mathbb W$ in $\ell^\infty[0,\theta]$, $0<\theta<H^{-1}(1)$, with
-\[
-\mathbb W(t)=\frac{\mathbb G_1(t)}{\Hb(t)}-\int_{[0,t]}\mathbb G_1(s)\,d\frac1{\Hb(s)}+\int_{[0,t]}\frac{\mathbb G(s-)}{\Hb(s-)^2}\,dH_1(s)
-=\int_{[0,t]}\frac{d\mathbb G_1(s)}{\Hb(s-)}-\int_{[0,t]}\frac{-\mathbb G(s-)}{\Hb(s-)^2}\,dH_1(s).
-\]
-\item \rf{Prop 7.1}{298} $\Cov(\mathbb W(t),\mathbb W(s))=\int_{[0,t\wedge s]}\frac{1-\Delta\Lambda}{\Hb(u-)}d\Lambda(u)$; \rf{Prop 7.2}{300} plug-in $V^{(n)}=\int\frac{d\Ln}{1-\Hn(u-)}$ consistent.
-\item \rf{Thm 7.5}{301} KM: $\sqrt n(\Fn-F)\dto\mathbb Z$, $\mathbb Z(t)=\Fb(t)\int_{(0,t]}\frac{d\mathbb W(u)}{1-\Delta\Lambda(u)}$, covariance in T10. \rf{Prop 7.3}{302}, Greenwood \rf{Remark 7.3}{303}: $\widehat\Var(1-\Fn(t))=(1-\Fn(t))^2\sum_{t_j\le t}\frac{d_j}{Y_j(Y_j-d_j)}$.
-\item \rf{Lemma 7.3}{303} bias bound $0\le\int\vartheta\,dF-\E\int\vartheta\,dF^{(n)}_\infty$; \rf{Prop 7.4}{304} KM integrals $\int\vartheta\,dF^{(n)}_\infty\pto\int\vartheta\,dF$ (T6); Example 7.2 discounted lifetime $\vartheta=e^{-rt}$.
-\item Bootstrap \rf{Prop 7.5}{305}, \rf{Thm 7.6}{305} (T9 + Dini + T3).
-\end{itemize}
-\end{res}
-
-\begin{res}{Hazard estimation (\S7.3)}
-\begin{itemize}
-\item Kernel \rf{Thm 7.7}{307} (proof: bias + linearisation $\xi_{i,n}=\int\frac{g}{\Hb}dU_i$, $g=h^{-1}K(h^{-1}(t-\cdot))$, bounded summands $\Rightarrow$ Lindeberg).
-\item Parametric (7.17); \rf{Thm 7.8}{309} consistency (compact $\Theta$, envelope, identifiability; $M(\theta)-M(\theta_0)=-\int\lambda_0\{\frac{\lambda_\theta}{\lambda_0}-1-\log\frac{\lambda_\theta}{\lambda_0}\}\Hb\,ds\le0$); \rf{Thm 7.9}{309} normality; \rf{Remark 7.5}{310}.
-\item Poisson regression \S7.3.3: piecewise-constant hazard, $\ell_n=\sum_k\{O(k)\log\lambda_k-\lambda_kE(k)\}$, $O(k)=\sum\delta_i\1(W_i\in[t_{k-1},t_k))$, $E(k)=\sum(t_k\wedge W_i-t_{k-1}\wedge W_i)$, $\hat\lambda_k=O(k)/E(k)$; GLM with offset $\log E(k)$. \rf{Thm 7.10}{312}: $\Delta_n\to0$, $n\Delta_n\to\infty$, $n\Delta_n^3\to0\Rightarrow\sqrt{n\Delta_n}(\hat\lambda_{k_n}-\lambda(t))\dto N(0,\lambda(t)/\Hb(t))$.
-\end{itemize}
-\end{res}
-
-\begin{res}{Regression models (\S7.6)}
-\begin{itemize}
-\item Log-rank \rf{Thm 7.21}{336}: $Z_{LR}=\sum_j(d_A(t_j)-E_j)/\sqrt{\sum\nu_j}\dto N(0,1)$, $E_j=d_jY_A/Y$, $\nu_j=d_j\frac{Y_AY_B}{Y^2}\frac{Y-d_j}{Y-1}$; score test of Cox with binary covariate (Exercise 7.9).
-\item Cox PH \S7.6.2: $\lambda(t\mid X)=\lambda_0(t)e^{\beta^\top X}$, $S(t\mid X)=S_0(t)^{\exp(\beta^\top X)}$; partial likelihood $\sum_i\delta_i[\beta^\top X_i-\log\sum_{j\in R(W_i)}e^{\beta^\top X_j}]$; Breslow $\hat\Lambda_0(t)=\sum_{t_j\le t}d_j/\sum_{\ell\in R(t_j)}e^{\hat\beta^\top X_\ell}$; \rf{Thm 7.22}{339} $\sqrt n(\hat\beta-\beta_0)\dto N(0,I(\beta_0)^{-1})$.
-\item AFT \S7.6.3: $\log Z=\beta^\top X+\sigma\varepsilon$, $\Fb(t\mid x)=\overline F_\varepsilon((\log t-\beta^\top x)/\sigma)$, time ratio $e^{\beta_k}$. Weibull is the unique AFT$\cap$PH overlap (Example 7.3). With $\pr(\varepsilon\le z)=1-\exp(-e^{kz})$ (no $\sigma$): $\Fb(t\mid X)=\exp(-(te^{-\beta^\top X})^k)$, $\lambda(t\mid X)=kt^{k-1}e^{-k\beta^\top X}$ = PH with $\lambda_0=kt^{k-1}$, coefficient $-k\beta$ (25/26 P1).
-\end{itemize}
-\end{res}
-
-%=====================================================================
-\section{Chapter 8: multistate jump processes}\label{sec:ch8}
-\begin{res}{Setup and estimators (\S8.1.1--8.1.2)}
-\begin{itemize}
-\item $N_{jk}(t)=\#\{s\le t:Z_{s-}=j,Z_s=k\}$; Doob--Meyer $N_{jk}=M_{jk}+\int_0^t\1(Z_{s-}=j)q_{jk}(ds)$ (8.2); $p(t,s)=\prodi_t^s(I+q(du))$. Homogeneous: $p(t,s)=e^{(s-t)Q}$; two states: $p_{11}(t,s)=\frac{\mu_{21}}{\mu_{12}+\mu_{21}}+\frac{\mu_{12}}{\mu_{12}+\mu_{21}}e^{-(\mu_{12}+\mu_{21})(s-t)}$ (Example 8.1).
-\item \rf{Lemma 8.1}{363} $q_{jk}(t)=\int_0^t\frac{d\E N_{jk}(s)}{\pr(Z_{s-}=j)}$; \rf{Prop 8.1}{364} with censoring $R\perp Z$: $q_{jk}(t)=\int_0^t\frac{p^c_{jk}(ds)}{p^c_j(s-)}$, $p^c_j(t)=\E[\1(Z_t=j)\1(t<R)]$, $p^c_{jk}(t)=\E N_{jk}(t\wedge R)$.
-\item $N^{(n)}_{jk}(t)=\frac1n\sum N^i_{jk}(t\wedge R^i)$, $I^{(n)}_j(t)=\frac1n\sum\1(Z^i_t=j)\1(t<R^i)$; \rf{Def 8.1}{365} NA $q^{(n)}_{jk}=\int_0^t\frac{N^{(n)}_{jk}(ds)}{I^{(n)}_j(s-)}$; \rf{Def 8.2}{365} Aalen--Johansen $p^{(n)}(t,s)=\prodi_t^s(I+q^{(n)}(du))$, recursion in Remark 8.2. Competing risks/cumulative incidence Example 8.3.
-\end{itemize}
-\end{res}
-\begin{res}{Limit theorems (\S8.1.3--8.1.7)}
-\begin{itemize}
-\item \rf{Prop 8.2}{367} key decomposition and (8.7): $I^{(n)}_j(t)=I^{(n)}_j(0)-C^{(n)}_j(t)+\sum_{k\ne j}(N^{(n)}_{kj}-N^{(n)}_{jk})(t)$, $C_j(t)=\pr(R\le t,Z_R=j)$.
-\item \rf{Prop 8.3}{368} uniform consistency of components; \rf{Thm 8.1}{368} NA and AJ uniformly consistent under (8.6) $\inf_{[0,\theta]}\pr(Z_t=j)>0$; Example 8.4: fails without (8.6).
-\item \rf{Thm 8.2}{371}, \rf{Thm 8.3}{371} Donsker; \rf{Thm 8.4}{372} joint; \rf{Thm 8.5}{372} NA: $\zeta_{jk}(t)=\int_0^t\frac{\xi_{jk}(ds)}{p^c_j(s-)}-\int_0^t\frac{\xi_j(s-)}{p^c_j(s-)}q_{jk}(ds)$; \rf{Thm 8.6}{373} AJ: $\gamma(t,s)=\int_t^sp(t,u-)\zeta(du)p(u,s)$.
-\item \S8.1.5 \rf{}{373} uncensored: $p^{(n)}_j=I^{(n)}_j$, probability vector, uniform consistency and $\sqrt n(p^{(n)}_j-p_j)\dto\gamma_j$ with $\Var\gamma_j(t)=p_j(t)(1-p_j(t))$; transition probabilities via ratio $r^{(n)}_{jk}(t,s)/p^{(n)}_j(t)$ and the $\delta$-method.
-\item \rf{Prop 8.4}{378} $\Var\zeta_{jk}(t)=\int_0^t\frac{q_{jk}(ds)}{p^c_j(s-)}$; \rf{Prop 8.5}{379} plug-in. Bootstrap \rf{Prop 8.6}{381}, \rf{Thm 8.7}{381}.
-\item Transition rates: Poisson regression $\ell_n=\sum_m\sum_{j\ne k}\{O_{jk}(m)\log\mu^m_{jk}-E_j(m)\mu^m_{jk}\}$ \S8.3.3; \rf{Thm 8.21}{420} (Markov), \rf{Thm 8.22}{423} (semi-Markov); parametric \rf{Thm 8.19}{410}--\rf{8.20}{411}.
-\end{itemize}
-\end{res}
-
-%=====================================================================
-\section{The items on your list}\label{sec:flagged}
-
-\subsection{Exercise 4.4 -- arguments for M-estimation}
-Model $Z=\theta_1X+e^{\theta_2X}+e$, $\E[e\mid X]=0$, $\E[e^2\mid X]=1$, $\Theta=[0,\tau]^2$, $m(z,x,\theta)=-(z-\theta_1x-e^{\theta_2x})^2$, $\E\sup_\Theta|m|<\infty$, unique maximiser $\theta^*$.
-\begin{enumerate}
-\item[(a)] $\theta\mapsto m$ continuous; envelope $d=\sup_\Theta|m|$ integrable; $\Theta$ compact $\Rightarrow$ \rf{Lemma 4.1}{139}: uniform LLN (4.2) and $M$ continuous. Continuous $M$ + compact $\Theta$ + unique maximiser $\Rightarrow$ separation (4.3). Exact maximiser $\Rightarrow$ (4.4). Conclude by \rf{Thm 4.1}{139}.
-\item[(b)] Conditions of \rf{Thm 4.2}{140}: (1) from (a); (2) $M_n$ is $C^2$; (3) $\nabla m(Z,X,\theta^*)=2e\,(X,\ e^{\theta_2^*X}X)^\top$ has mean $0$ by the tower property and finite second moments (mgf assumption), so Laplace CLT gives $\Sigma=4\Var\big(e X,\ eXe^{\theta^*_2X}\big)$; (4) each Hessian entry is an average of continuous functions with an integrable envelope on a closed ball, so Lemma 4.1 entrywise gives uniform convergence to $H(\theta)$, nonsingular at $\theta^*$ by the determinant assumption. Result: $N(0,H^{-1}\Sigma H^{-1})$.
-\end{enumerate}
-\emph{Generic phrasing:} ``continuity in $\theta$ + compact parameter set + integrable envelope'' $\to$ Lemma 4.1; ``unique maximiser + continuity + compactness'' $\to$ separation.
-
-\subsection{Proposition 6.3 technique (Lemma 6.2 and using $M$ to compute $\hat\mu^*_n$-moments)}
-With $\hat\mu^*_n=\frac1n\sum_iM_{ni}Z_i$:
-\[
-\E[\hat\mu^*_n\mid Z]=\tfrac1n\textstyle\sum_i\E[M_{ni}]Z_i=\hat\mu_n,
-\]
-\[
-\Var(\hat\mu^*_n\mid Z)=\tfrac1{n^2}\Big[(1-\tfrac1n)\sum_iZ_i^2-\tfrac1n\sum_{i\ne j}Z_iZ_j\Big]=\tfrac1{n^2}\Big[\sum_iZ_i^2-\tfrac1n\big(\sum_iZ_i\big)^2\Big]=\frac{\hat\sigma_n^2}n.
-\]
-Unconditionally (Lemma 6.2): $\E[(\hat\mu^*_n-\hat\mu_n)^2]=\frac{(n-1)\Var Z_1}{n^2}=O(1/n)$, so Chebyshev gives $\hat\mu^*_n-\hat\mu_n\pto0$; with $\hat\mu_n\asto\mu$ (SLLN) and Exercise 1.6/Slutsky, $\hat\mu^*_n\pto\mu$. Variance: $(\hat\sigma^2)^*-\hat\sigma^2_n=\frac1n\sum(M_{ni}-1)Z_i^2-((\hat\mu^*_n)^2-\hat\mu_n^2)$; first term by Lemma 6.2 applied to $Z_i^2$ (needs $\E Z^4<\infty$), second by CMT. Also $\E[(\hat\sigma^2)^*\mid Z]=\hat\sigma_n^2-\hat\sigma_n^2/n$. \emph{Recipe for a new bootstrap statistic:} write it with the $M_{ni}$, compute mean/variance using $\E M=1$, $\Var M=1-\frac1n$, $\Cov=-\frac1n$, then Chebyshev.
-
-\subsection{Exercise 6.2 -- leave-one-out shortcut and GCV}
-For linear smoothers $\hat\mu=Sy$: $\hat f^{-i}(x_i)=\frac{\hat f(x_i)-S_{ii}y_i}{1-S_{ii}}$, hence $\frac1n\sum(y_i-\hat f^{-i}(x_i))^2=\frac1n\sum\big(\frac{y_i-\hat f(x_i)}{1-S_{ii}}\big)^2$.
-\emph{Proof for OLS} ($A=X^\top X$, $S=XA^{-1}X^\top$, $S_{ii}=x_iA^{-1}x_i^\top$, $\hat\beta^{-i}=(A-x_i^\top x_i)^{-1}(X^\top y-x_i^\top y_i)$): by Sherman--Morrison
-\[
-(A-x_i^\top x_i)^{-1}=A^{-1}+\frac{A^{-1}x_i^\top x_iA^{-1}}{1-S_{ii}}
-\quad\Rightarrow\quad
-\hat\beta^{-i}=\hat\beta-\frac{A^{-1}x_i^\top}{1-S_{ii}}\,(y_i-x_i\hat\beta)
-\]
-\[
-\Rightarrow\quad\hat f^{-i}(x_i)=\hat f(x_i)-\frac{S_{ii}(y_i-\hat f(x_i))}{1-S_{ii}}=\frac{\hat f(x_i)-S_{ii}y_i}{1-S_{ii}}.
-\] (Not true for an arbitrary $S$: the identity needs the fit with observation $i$ deleted to be the same criterion; counterexample $\hat f=c\bar y$ in the week 8 solutions.) GCV$=\frac1n\sum\big(\frac{y_i-\hat f(x_i)}{1-\mathrm{tr}(S)/n}\big)^2\approx\mathrm{err}+\frac{2\,\mathrm{tr}(S)}n\sigma^2_\varepsilon$ using $(1-x)^{-2}\approx1+2x$; with $\sigma^2_\varepsilon=1$ and Gaussian OLS this is $\mathrm{AIC}/n$ up to a constant.
-
-\subsection{The ``technical lemma'' from week 1: convergence + vanishing remainder}
-\begin{itemize}
-\item \textbf{Exercise 1.6} \rf{}{60}: $Z_n\dto Z$ and $\|Z_n-W_n\|=\oP(1)\Rightarrow W_n\dto Z$. Use: ``$\sqrt n(\hat\theta-\theta)=$ main term $+\oP(1)$''. Proof: for bounded Lipschitz $f$, $|\E f(W_n)-\E f(Z_n)|\le L\varepsilon+2\|f\|_\infty\pr(\|Z_n-W_n\|>\varepsilon)$.
-\item \textbf{Theorem 1.5} \rf{}{10}: double-limit version, the remainder only has to vanish as $\lim_k\limsup_n$. Use for truncation (T6, Prop 7.4).
-\item Process versions: Lemma 1.9 (Slutsky, tight limit) and Thm 1.14.
-\end{itemize}
-
-\subsection{Permutation importance and partial dependence for simple models (Exercise 6.10)}
-Setting: $Y=\sum_jg_j(X_j)+\varepsilon$, independent components, $\E g_j(X_j)=0$, $\E[\varepsilon\mid X]=0$.
-\begin{itemize}
-\item PD: $\bar f_j(x_j)=\E[m(x_j,X_{-j})]=g_j(x_j)+\sum_{k\ne j}\E g_k(X_k)=g_j(x_j)$.
-\item PI: $Y-m(\dots,\tilde X_j,\dots)=g_j(X_j)-g_j(\tilde X_j)+\varepsilon$; cross term $0$ by the tower property ($\E[\varepsilon\mid X_j,\tilde X_j]=0$), so $I_j^{perm}=\E[(g_j(X_j)-g_j(\tilde X_j))^2]=2\Var g_j(X_j)$.
-\item Interactions: $m=g_{12}(x_1,x_2)+g_{13}(x_1,x_3)+g_{23}(x_2,x_3)$: $\bar f_1(x_1)=\E g_{12}(x_1,X_2)+\E g_{13}(x_1,X_3)$ (no longer the ``own'' effect); $I_1^{perm}=2\E[\Var(g_{12}(X_1,X_2)+g_{13}(X_1,X_3)\mid X_2,X_3)]$.
-\item Linear: $m=\beta_1x_1+\beta_2x_2$ (independent $X$): $\bar f_1(x_1)=\beta_1x_1+\beta_2\E X_2$, $I_1^{perm}=2\beta_1^2\Var X_1$. Product: $m=\beta x_1x_2$: $\bar f_1(x_1)=\beta x_1\E X_2$, $I^{perm}_1=2\beta^2\E[X_2^2]\Var X_1$ (squared loss, $\E[\varepsilon\mid X]=0$, independence).
-\item \textbf{Test Q3}: $m=\beta_1x_1+\beta_2\sin(x_1x_2)$, $X_2\sim U(-1,1)$ symmetric and $\sin$ odd $\Rightarrow\E\sin(x_1X_2)=0\Rightarrow\bar f_1(x_1)=\beta_1x_1$, answer (c).
-\end{itemize}
-
-\subsection{Chebyshev, Lindeberg and Lyapounov in action (e.g.\ Theorem 7.10)}
-\begin{tabularx}{\textwidth}{@{}l X@{}}
-\toprule
-\textbf{Tool} & \textbf{Typical job}\\
-\midrule
-Chebyshev (1.1) & Consistency from variance $+$ bias $\to0$ (Thm 2.1); rates $\OP(\sqrt{\Var})$ for random denominators; bootstrap (Prop 6.3); Markov for tails (Prop 7.4).\\
-Laplace CLT 1.6 & Fixed-law iid averages: fidis, scores of M-estimators.\\
-Lindeberg 1.7 & Triangular arrays: law changes with $n$ (bandwidth $h_n$, interval $\Delta_n$). Bounded summands with variance sum $\to\infty$ after normalising $\Rightarrow$ condition holds trivially.\\
-Lyapounov 1.4 & Easiest check: $\alpha=3$ moments (Thm 2.2).\\
-\bottomrule
-\end{tabularx}
-
-\emph{Theorem 7.10 in four steps} ($X_{i,n}=\delta_i\1(W_i\in I_n)$, $Z_{i,n}=\int_{I_n}\1(W_i\ge u)du$, $\hat\lambda=\sum X_{i,n}/\sum Z_{i,n}$):
-\begin{enumerate}
-\item Moments by Fubini + Taylor: $\mu_n=\E X_{i,n}=\int_{I_n}\lambda\Hb=\Delta_n\lambda(t)\Hb(t)+O(\Delta_n^2)$, $\eta_n=\E Z_{i,n}=\Delta_n\Hb(t)+O(\Delta_n^2)$.
-\item Exposure (Chebyshev): $0\le Z_{i,n}\le\Delta_n\Rightarrow\Var Z_{i,n}\le\Delta_n\eta_n=O(\Delta_n^2)$, so $E(k_n)-n\eta_n=\OP(\sqrt n\Delta_n)$ and $E(k_n)/(n\Delta_n)\pto\Hb(t)$.
-\item Occurrences (Lindeberg): $(X_{i,n}-\mu_n)/\sqrt{n\Delta_n}$ are bounded by $1/\sqrt{n\Delta_n}\to0$, variance sum $\to\lambda(t)\Hb(t)$, so $\frac{O(k_n)-n\mu_n}{\sqrt{n\Delta_n}}\dto N(0,\lambda(t)\Hb(t))$.
-\item $\hat\lambda-\lambda(t)=A_n+B_n+C_n$ (noise, bias, exposure noise): $\sqrt{n\Delta_n}A_n\dto N(0,\lambda/\Hb)$ by Slutsky; $\sqrt{n\Delta_n}B_n=\OP(\sqrt{n\Delta_n^3})\to0$; $\sqrt{n\Delta_n}C_n=\OP(\sqrt{\Delta_n})\to0$.
-\end{enumerate}
-
-\subsection{Weak convergence in survival analysis (\S7.2.2) as a road map}
-\[
-\begin{aligned}
-&\underbrace{\text{Thm 7.2}}_{\text{Donsker}}+\underbrace{\text{Lemma 7.1}}_{\text{fidis}}\xrightarrow{\ \text{Stacking, Lemma 1.8}\ }\underbrace{\text{Thm 7.3}}_{(\mathbb G,\mathbb G_1)\text{ jointly}}\xrightarrow[\text{Lemma 1.11 + Thm 1.17}]{(x,y)\mapsto(-x,y)\text{ by CMT}}\underbrace{\text{Thm 7.4}}_{\text{NA}\to\mathbb W}\\
-&\qquad\xrightarrow{\ \text{Prop 7.1}\ }\text{covariance of }\mathbb W\xrightarrow[\text{Thm 1.17}]{\text{Lemma 1.12}}\underbrace{\text{Thm 7.5}}_{\text{KM}\to\mathbb Z}\xrightarrow{\ \text{Prop 7.3, Rem.\ 7.3}\ }\text{plug-in / Greenwood}
-\end{aligned}
-\]
-\begin{itemize}
-\item NA: $\sqrt n(\Ln-\Lambda)=\sqrt n\big(g(\overline{H}^{(n)},\Hon)-g(\Hb,H_1)\big)$ with $\sqrt n(\overline H^{(n)}-\Hb,\Hon-H_1)\dto(-\mathbb G,\mathbb G_1)$; limit $g'_{(\Hb,H_1)}(-\mathbb G_-,\mathbb G_1)=\mathbb W$ (Lemma 1.11 with $\psi(u)=1/u$, $\psi'(u)=-1/u^2$).
-\item KM: $1-\Fn=\phi(-\Ln)$, $\sqrt n(-\Ln+\Lambda)\dto-\mathbb W$; $\mathbb Z=-\phi'_{-\Lambda}(-\mathbb W)$ with Lemma 1.12, $\phi(-\Lambda)(0,u-)\phi(-\Lambda)(u,t]=\Fb(u-)\Fb(t)/\Fb(u)$.
-\item Same pattern with a new map = new exam question. 25/26 P3: $\lambda^{(n)}(t)=g\big(F_1,\Ln\big)(\infty)$ with $F_1(u)=\frac1hK(\frac{u-t}h)$ with $g(F_1,F_2)=\int F_1dF_2$ (Lemma 1.11, $\psi=\mathrm{id}$); since $F_1$ is deterministic, $h_1=0$ and the limit is $-\int\mathbb W(s-)\,d\big(\tfrac1hK(\tfrac{s-t}h)\big)$ (boundary terms vanish). Uniform kernel: jumps $+\frac1{2h}$ at $t-h$, $-\frac1{2h}$ at $t+h$, so the limit is $\frac1{2h}(\mathbb W(t+h)-\mathbb W(t-h))$; with $\sqrt{nh}$ scaling, variance $\frac1{4h}\int_{t-h}^{t+h}\frac{\lambda}{\Hb}\to\frac{\lambda(t)}{2\Hb(t)}=\frac{\lambda(t)\int K^2}{\Hb(t)}$, matching Thm 7.7.
-\end{itemize}
-
-%=====================================================================
-\section{Formulas}\label{sec:formulas}
-\begin{tabularx}{\textwidth}{@{}l X@{}}
-\toprule
-\textbf{Law} & \textbf{Facts}\\
-\midrule
-Exp$(\lambda)$ & $\Fb=e^{-\lambda t}$, $\lambda(t)=\lambda$, mean $1/\lambda$; censored MLE $\hat\lambda=\sum\delta_i/\sum W_i$, $I(\lambda)=\pr(\delta=1)/\lambda^2$.\\
-Weibull (shape $k$, scale $a$) & $\Fb=e^{-(t/a)^k}$, $\lambda(t)=kt^{k-1}/a^k$, $\Lambda=(t/a)^k$. Scale MLE (truncation+censoring): $\hat a=\big(\frac{\sum W_i^k-\sum L_i^k}{\sum\delta_i}\big)^{1/k}$.\\
-Gompertz & $\Fb=\exp(-\frac b\eta(e^{\eta z}-1))$, $\lambda=be^{\eta z}$; $\hat b=\eta\sum\delta_i/\sum(e^{\eta W_i}-e^{\eta L_i})$.\\
-Gamma$(\alpha,\beta)$ (rate) & mean $\alpha/\beta$, var $\alpha/\beta^2$; iid sum of $n$ $\Gamma(\gamma,c)$ is $\Gamma(n\gamma,c)$.\\
-Pareto & $\Fb=(\kappa/z)^\alpha$, $z\ge\kappa$; $\log(Y/\kappa)\sim$ Exp$(\alpha)$; mean excess $u/(\alpha-1)$.\\
-Poisson$(\lambda)$ & EDF with $\theta=\log\lambda$, $b=e^\theta$, $\phi=1$.\\
-Gumbel-min error & $\pr(\varepsilon\le z)=1-\exp(-\eta e^z)\Rightarrow Z=e^\varepsilon\sim$ Exp$(\eta)$.\\
-\bottomrule
-\end{tabularx}
-
-\vspace{4pt}
-\begin{tabularx}{\textwidth}{@{}l X@{}}
-\toprule
-\textbf{Tool} & \textbf{Formula}\\
-\midrule
-Hazard & $\lambda=f/\Fb$, $\Fb=e^{-\Lambda}$ (continuous), $\ell_n=\sum\delta_i\log\lambda(W_i)-\Lambda(W_i)$.\\
-Censoring identities & $\E[\delta\varphi(W)]=\int\varphi\,\lambda\,\Hb\,ds$, $\E\int_0^W\psi(s)ds=\int\psi\,\Hb\,ds$ (continuous laws, $Z\perp C$).\\
-$\delta$-method gradients & $x/y$: $(1/y,-x/y^2)$; $y-x^2$: $(-2x,1)$; $\log x$: $1/x$; $-\log(1-x)$: $1/(1-x)$; $1/x$: $-1/x^2$; $a/\sqrt{bc}$ at $(\rho,1,1)$: $(1,-\rho/2,-\rho/2)$.\\
-Telescoping & $\prod_{j=1}^{k-1}(1-\frac1{n-j+1})=\frac{n-k+1}n$.\\
-Central difference & $f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x-h)}{2h}$.\\
-Sherman--Morrison & $(A+uv^\top)^{-1}=A^{-1}-\frac{A^{-1}uv^\top A^{-1}}{1+v^\top A^{-1}u}$.\\
-Multinomial & $M_{nk}\sim$ Bin$(n,\frac1n)$; $\Cov(M_{ni},M_{nj})=-\frac1n$; $M_{n1}\mid M_{n2}\sim$ Bin$(n-M_{n2},\frac1{n-1})$.\\
-Integration by parts & $\int_{(a,b]}F\,dG=F(b)G(b)-F(a)G(a)-\int_{(a,b]}G(s-)\,dF(s)$.\\
-\bottomrule
-\end{tabularx}
 
 \end{document}

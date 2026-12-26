@@ -1,0 +1,156 @@
+\documentclass[10pt,a4paper]{article}
+\newcommand{\doctitle}{StatIns -- Past exams}
+\input{statins_preamble}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Statistics for Insurance -- Past Exams}\\[3pt]
+{\normalsize What was asked, how it is solved, which results it uses (current numbering), and what to expect next}
+\end{center}
+
+\begin{note}{Sources}
+Exams 2024/25 and 2025/26 with official solutions, and the multiple-choice test (folder \texttt{Previous Exams}). References are to the 24 Nov 2026 notes (printed pages). The solutions cite older versions of the notes; \S\ref{sec:map} translates.
+\end{note}
+
+\tableofcontents
+
+%=====================================================================
+\section{Format and how to work under it}
+
+\begin{itemize}
+\item \textbf{4 hours, 3 problems}, typically 3--6 subquestions each, \textbf{all subquestions weigh the same}. That is roughly 80 minutes per problem and 15--20 minutes per subquestion. A one-line ``argue why'' counts as much as a weak-convergence proof: never skip the short ones.
+\item \textbf{Written aids only.} Bring the notes; this toolbox; the exercise solutions. No electronics.
+\item \textbf{``Give exact references.''} Cite result numbers (and the notes' version if numbering might be ambiguous). Exercises may be cited too (the 25/26 solution cites ``Exercise 6.5(b)'').
+\item \textbf{``Many subproblems can be solved independently by using the previous ones.''} If stuck on (3), state ``assuming (3)'' and do (4). Uniform consistency is often subquestion $k$ and weak convergence $k+1$.
+\item \textbf{Typical order within a problem}: (i) a computation or ``argue why'', (ii) pointwise consistency, (iii) uniform consistency, (iv) weak convergence and \emph{identify the limit/variance}, (v) a comment (what happens as $h\downarrow0$, why an estimator is inappropriate).
+\item ``Copy the proof of Theorem X, replacing a.s.\ by in probability'' was accepted (25/26 P2.3, P2.5) -- but name the step that changes: SLLN $\to$ \rf{Prop 6.3}{242}; abstract GC \rf{Lemma 1.5}{16} $\to$ Dini \rf{Thm 1.15}{28} (or say explicitly that the proof of Lemma 1.5 goes through in probability).
+\end{itemize}
+
+%=====================================================================
+\section{Exam 2024/25}
+
+\subsection{Problem 1 -- Compound Poisson--gamma, EDF and Tweedie (Chapters 4--5)}
+Setting: $N\sim\mathrm{Poi}(\lambda)$ independent of $Y_i\overset{iid}\sim\Gamma(\gamma,c)$ ($\gamma$ known), $S=\sum_{i\le N}Y_i$.
+\begin{enumerate}
+\item \textbf{$\pr(S=0)$ and density.} $\pr(S=0)=\pr(N=0)=e^{-\lambda}$. A sum of $n$ iid $\Gamma(\gamma,c)$ is $\Gamma(n\gamma,c)$ (mgf $(c/(c-s))^{n\gamma}$), so on $(0,\infty)$
+\[
+f_S(x)=\sum_{n\ge1}e^{-\lambda}\frac{\lambda^n}{n!}\,\frac{c^{n\gamma}x^{n\gamma-1}e^{-cx}}{\Gamma(n\gamma)} .
+\]
+\item \textbf{EDF representation.} Verify that with the given $\phi,\theta,b,c(x,\phi)$: $x\theta/\phi=-cx$, $b(\theta)/\phi=\lambda$ and $e^{c(x,\phi)}=\sum_n(c^\gamma\lambda)^nx^{n\gamma-1}/(\Gamma(n\gamma)n!)$, so $\exp\{(x\theta-b(\theta))/\phi+c(x,\phi)\}$ reproduces $f_S$; at $x=0$, $c(0,\phi)=0$ gives $e^{-\lambda}$. EDF form (4.8) in \rf{Def 4.8}{174}, with respect to the measure (point mass at $0$) $+$ (Lebesgue on $(0,\infty)$). Pure algebra: write each quantity out and simplify.
+\item \textbf{Tweedie in reserving.} Tweedie with power $p\in(1,2)$ is exactly compound Poisson--gamma ($p=(\gamma+2)/(\gamma+1)$): it models frequency and severity jointly, has a point mass at $0$ (cells with no payments), and being an EDF it can be fitted with GLM machinery, e.g.\ in cross-classified reserving models $\E X_{ij}=\mu_i\gamma_j$ (\S5.2.1, \rf{}{207}).
+\end{enumerate}
+\textbf{Techniques}: convolution/mgf, EDF bookkeeping. \textbf{Scope note}: \S5.2 is no longer in the study guide, but EDF/GLM (\S4.3.1, no proofs) is.
+
+\subsection{Problem 2 -- IPCW mean and Kaplan--Meier integrals (Chapter 7)}
+Setting: $Z\perp C$ continuous, $F^{-1}(1)=G^{-1}(1)=\infty$; $\hat\mu^{(n)}=\frac1n\sum_\ell\frac{\delta_\ell W_\ell}{1-G^{(n)}(W_\ell-)}$ with $G^{(n)}$ the KM estimator of $G$.
+\begin{enumerate}
+\item \textbf{Why not $\bar W$?} SLLN: $\bar W\to\E[Z\wedge C]<\E Z$ (since $C<Z$ with positive probability). Censoring biases downwards.
+\item \textbf{$K^{(n)}=\Fn$.} No ties a.s.; at the order statistic $W_{n,i}$, $\Delta\Fn(W_{n,i})=\frac{\delta_{[n,i]}}{n-i+1}\prod_{j<i}\big(\frac{n-j}{n-j+1}\big)^{\delta_{[n,j]}}$ (Exercise 7.2(c)/7.6). Since $1-G^{(n)}(W_{n,i}-)=\prod_{j<i}(\frac{n-j}{n-j+1})^{1-\delta_{[n,j]}}$ and $\prod_{j<i}\frac{n-j}{n-j+1}=\frac{n-i+1}n$ (hint), $\frac1n\frac{\delta_{[n,i]}}{1-G^{(n)}(W_{n,i}-)}=\Delta\Fn(W_{n,i})$. Same jump times (uncensored points), same sizes, both start at $0$.
+\item \textbf{Integral form.} $\hat\mu^{(n)}=\int_0^\infty x\,dK^{(n)}(x)=\int_0^\infty x\,d\Fn(x)$: plug-in for $\E Z=\int x\,dF$.
+\item \textbf{Consistency.} Truncation (Toolbox \S3.7): body on $[0,m]$ by integration by parts, $|\int_0^mx\,d(\Fn-F)|\le2m\sup_{[0,m]}|\Fn-F|\asto0$ by \rf{Thm 7.1}{293} (any $m$ works because $H^{-1}(1)=\infty$); tail by ``Mauro's inequality'' = \rf{Lemma 7.3}{303} with $\varphi(x)=x\1(x>m)$ and Markov, $\sup_n\pr(R^{(n)}_m>\eta)\le r_m/\eta$; $r_m\to0$ by monotone convergence. Order of limits: $n\to\infty$ first, then $m\to\infty$.
+\end{enumerate}
+\textbf{Now in the notes} as \rf{Prop 7.4}{304}. \textbf{Techniques}: order statistics/telescoping (Toolbox \S4.5), truncation (\S3.7).
+
+\subsection{Problem 3 -- Uncensored multistate occupation probabilities (Chapter 8)}
+Setting: iid non-explosive fully observed jump processes, $p_j^{(n)}(t)=\frac1n\sum_\ell\1(Z^\ell_t=j)$, $N_{jk}$ with finite second moments.
+\begin{enumerate}
+\item \textbf{Natural; probability vector.} Empirical frequency, $\to p_j(t)$ a.s.\ by SLLN. Nonnegative and $\sum_j\1(Z_t=j)=1$.
+\item \textbf{Under censoring.} After $R^\ell$ the state is unobserved; using only observed indicators estimates $p_j^c(t)=\pr(Z_t=j,t<R)$, not $p_j(t)$. Adapt: the Aalen--Johansen estimator via Nelson--Aalen transition rates (\S8.1.2), or inverse-probability weighting.
+\item \textbf{Uniform consistency on $[0,\theta]$.} Key decomposition with $R=\infty$ (\rf{Prop 8.2}{367}): $\1(Z_t=j)=\1(Z_0=j)+\sum_{k\ne j}(N_{kj}-N_{jk})(t)$. Each $N^{(n)}_{jk}$ is non-decreasing and c\`adl\`ag with SLLN convergence at $t$ and $t-$; abstract GC \rf{Lemma 1.5}{16}; triangle inequality.
+\item \textbf{Weak convergence and variance.} Donsker classes of counting paths (as in \rf{Thm 8.2}{371}, bracketing via $F_{jk}(t)=\E[N_{jk}(t)N_{jk}(\theta)]$), joint convergence by the Stacking Lemma \rf{Lemma 1.8}{27}, then the continuous linear map given by the key decomposition (CMT). Alternatively: bracket $\{\1(Z_t=j)\}$ directly. Limit: centred Gaussian with $\Cov(\gamma(s),\gamma(t))=\pr(Z_s=j,Z_t=j)-p_j(s)p_j(t)$, so $\Var\gamma(t)=p_j(t)(1-p_j(t))$.
+\end{enumerate}
+\textbf{Now in the notes} as \S8.1.5 \rf{}{373}. \textbf{Scope note}: \S8.1.5 is \emph{not} in this year's study guide, but the techniques (key decomposition, Lemma 1.5, bracketing, Stacking) are all core.
+
+%=====================================================================
+\section{Exam 2025/26}
+
+\subsection{Problem 1 -- AFT, Weibull and censored MLE (Chapters 4 and 7)}
+\begin{enumerate}
+\item \textbf{Hazard, no covariates}, $\pr(\varepsilon\le z)=1-\exp(-\eta e^z)$: $\pr(Z>z)=\pr(\varepsilon>\log z)=e^{-\eta z}$, so $Z\sim\mathrm{Exp}(\eta)$, $\lambda(t)=\eta$.
+\item \textbf{MLE.} Censored log-likelihood $\sum_i\delta_i\log\lambda(W_i)-\Lambda(W_i)=\log\lambda\sum\delta_i-\lambda\sum W_i$, so $\hat\lambda=\sum\delta_i/\sum W_i$ (occurrence/exposure); $\ell''<0$.
+\item \textbf{Weibull hazard with covariates}, $\pr(\varepsilon\le z)=1-\exp(-e^{kz})$: $\pr(Z>t\mid X)=\exp(-(t/e^{\beta^\top X})^k)$, hazard $kt^{k-1}e^{-k\beta^\top X}$.
+\item \textbf{PH representation.} $\lambda_0(t)=kt^{k-1}$, coefficient $\gamma=-k\beta$.
+\item \textbf{Binary covariate MLE.} With $A=\{i:X_i=1\}$: $\ell(\beta)=\sum_i\{\delta_i\log(kW_i^{k-1})-\delta_ik\beta X_i-W_i^ke^{-k\beta X_i}\}$, score equation $\sum_{A}W_i^ke^{-k\beta}=\sum_A\delta_i$, so $\hat\beta=\frac1k\log\frac{\sum_AW_i^k}{\sum_A\delta_i}$; $\ell''<0$ because $A\neq\emptyset$.
+\item \textbf{Asymptotics + plug-in.} Work with $\gamma=-k\beta$: $\sqrt n(\hat\gamma-\gamma_0)\dto N(0,I(\gamma_0)^{-1})$ (\rf{Thm 4.3}{146} or \rf{Thm 7.9}{309}), then $\delta$-method with $x\mapsto-x/k$: $\sqrt n(\hat\beta-\beta_0)\dto N(0,I(\gamma_0)^{-1}/k^2)$. Observed information per observation $\frac1n\sum_AW_i^ke^{\hat\gamma}=\frac1n\sum_A\delta_i$, so the plug-in variance is $\big(\frac{k^2}{n}\sum_A\delta_i\big)^{-1}$.
+\end{enumerate}
+\textbf{Techniques}: censored likelihood (Toolbox \S4.2), M-estimation/MLE (\S4.1), $\delta$-method (\S2.7). \textbf{Scope}: \S7.6.3 AFT and \S7.6.2 PH are ``no proofs'' -- exactly the computational kind of question asked here.
+
+\subsection{Problem 2 -- Bootstrap consistency for NA, KM and multistate (Chapters 6--8)}
+\begin{enumerate}
+\item \textbf{Pointwise} $H^{(n),*}(t)\pto H(t)$, $H_1^{(n),*}(t)\pto H_1(t)$: indicators have all moments; \rf{Prop 6.3}{242} (cited as ``Exercise 6.5(b)'').
+\item \textbf{Uniform on $[0,\theta]$}: monotone processes, continuous limits ($H,H_1$ assumed continuous): Dini \rf{Thm 1.15}{28}. Abstract GC is accepted only if you say its proof works in probability.
+\item \textbf{Bootstrap NA and KM}: $\Lambda^{(n),*}(t)=\int_0^t\frac{dH_1^{(n),*}(s)}{1-H^{(n),*}(s-)}$, $1-F^{(n),*}(t)=\prodi_{0<s\le t}(1-\Lambda^{(n),*}(ds))$; copy \rf{Thm 7.1}{293} in probability: denominators bounded away from $0$ w.p.\ $\to1$, continuity of the maps from \rf{Lemma 1.11}{34} and \rf{Lemma 1.12}{36}, extended CMT.
+\item \textbf{Bootstrap multistate components} $N_{jk}^{(n),*}(t)=\frac1n\sum N^{\ell,*}_{jk}(t\wedge R^{\ell,*})$, $I_j^{(n),*}(t)=\frac1n\sum\1(Z^{\ell,*}_t=j)\1(t<R^{\ell,*})$: pointwise by Prop 6.3 using $\E N_{jk}(t)^2<\infty$.
+\item \textbf{Uniform + $q^{(n),*}$}: key decomposition \rf{Prop 8.2}{367} for $I_j^{(n),*}$ with $C_j^{(n),*}$; Dini for the monotone pieces ($p^c_{jk}$, $C_j$ continuous); then copy \rf{Thm 8.1}{368} in probability.
+\end{enumerate}
+\textbf{Now in the notes} as \rf{Prop 7.5}{305}, \rf{Thm 7.6}{305}, \rf{Prop 8.6}{381}, \rf{Thm 8.7}{381}. \textbf{Techniques}: Toolbox \S3.8, \S3.1, \S3.2.
+
+\subsection{Problem 3 -- Kernel hazard with fixed bandwidth via Hadamard differentiability (Chapters 1, 2, 7)}
+Setting: $\lambda^{(n)}(t)=\int\frac1hK(\frac{s-t}h)\,d\Ln(s)$, $t$ and $h$ fixed, $K$ $C^1$ with bounded support.
+\begin{enumerate}
+\item \textbf{Hadamard derivative of $g(F_1,F_2)=\int_{-\infty}^\cdot F_1\,dF_2$}: \rf{Lemma 1.11}{34} with $\psi=\mathrm{id}$:
+$g'(h_1,h_2)=h_2F_1\big|_{-\infty}^{\cdot}-\int h_2(s-)\,dF_1(s)+\int h_1\,dF_2$. Consistency: $K$ is of bounded variation; $g$ Hadamard differentiable $\Rightarrow$ continuous; \rf{Thm 7.1}{293} + CMT gives $\lambda^{(n)}(t)\asto\tilde\lambda(t)=\int\frac1hK(\frac{s-t}h)d\Lambda(s)$.
+\item \textbf{Weak convergence}: first coordinate deterministic, so $\sqrt n(0,\Ln-\Lambda)\dto(0,\mathbb W)$ by \rf{Thm 7.4}{297}; functional $\delta$-method \rf{Thm 1.17}{36} with $h_1=0$, boundary terms vanish: limit $\frac1h\int\mathbb W(s-)\,dK(\frac{s-t}h)$ up to sign (a centred Gaussian, so the sign does not matter for the law); multiply by $\sqrt h$.
+\item \textbf{Uniform kernel}: jumps $\pm\frac12$ at $t\mp h$, giving $\frac1{2\sqrt h}(\mathbb W(t+h)-\mathbb W(t-h))$.
+\item \textbf{Variance}: $\Var(\mathbb W(b)-\mathbb W(a))=\int_a^b\lambda/\Hb$ (continuous case of \rf{Prop 7.1}{298}), so $\frac1{4h}\int_{t-h}^{t+h}\frac{\lambda}{\Hb}\to\frac{\lambda(t)}{2\Hb(t)}=\frac{\lambda(t)}{\Hb(t)}\int K^2$ as $h\downarrow0$ (agrees with \rf{Thm 7.7}{307}); but with $h$ fixed the target is $\tilde\lambda(t)\neq\lambda(t)$ (bias).
+\end{enumerate}
+\textbf{Techniques}: Toolbox \S3.5 (Hadamard), \S3.6 (functional $\delta$), \S3.2 (consistency through continuous maps). \textbf{Scope}: Thm 7.7 is in \S7.3 (``no proofs'') but the fixed-$h$ route uses only in-scope tools.
+
+%=====================================================================
+\section{The multiple-choice test}
+\begin{enumerate}
+\item \textbf{Random forests, few candidate split points}: faster fitting and less correlated trees (more randomisation) -- (b). Reason: forest variance $\rho\sigma^2+\frac{1-\rho}B\sigma^2$ (\S6.3.4); lowering $\rho$ helps even though each tree gets noisier.
+\item \textbf{Chain-ladder $\hat\kappa_1$} from the given incremental triangle -- (a) $3/5$. Method: cumulate, compute $\hat f_j=\sum_iC_{i,j+1}/\sum_iC_{i,j}$ over available rows, then $\hat\kappa_j=1/\prod_{l\ge j}\hat f_l$ (\S5.1.3).
+\item \textbf{Partial dependence of $\beta_1x_1+\beta_2\sin(x_1x_2)$}, $X_2\sim U(-1,1)$: $\E\sin(x_1X_2)=0$ by symmetry -- (c) $\beta_1x_1$.
+\end{enumerate}
+If a multiple-choice part appears in the real exam, Chapters 5--6 are its natural home: practise CL/BF computations, RF/bagging variance and PD/PI.
+
+%=====================================================================
+\section{Old numbering in the solutions $\to$ current numbering}\label{sec:map}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Cited as} & \textbf{In} & \textbf{Current (24 Nov 2026)}\\
+\midrule
+Exercise 6.5(b) (bootstrap LLN) & 25/26 sol. & \rf{Prop 6.3}{242}, first part\\
+Theorem 1.20 (Dini) & 25/26 sol. & \rf{Thm 1.15}{28}\\
+Lemma 1.8 (abstract Glivenko--Cantelli) & 25/26 sol. & \rf{Lemma 1.5}{16} (current Lemma 1.8 is the Stacking Lemma)\\
+Lemma 1.23 (Hadamard diff.\ of integrals) & 25/26 sol. & \rf{Lemma 1.11}{34}\\
+Theorem 7.5 (NA weak limit $\mathbb W$) & 25/26 exam/sol. & \rf{Thm 7.4}{297}; covariance \rf{Prop 7.1}{298}\\
+Theorem 7.8 (kernel hazard CLT) & 25/26 sol. & \rf{Thm 7.7}{307}\\
+Prop 8.3 (key decomposition) / Thm 8.5 & 25/26 sol. & \rf{Prop 8.2}{367} / \rf{Thm 8.1}{368}\\
+Eq.\ (4.8), p.\,171 & 24/25 sol. & (4.8) in \rf{Def 4.8}{174}\\
+Exercise 10.3 (KM jumps) & 24/25 sol. & Exercise 7.2(c), Exercise 7.6\\
+``Mauro's inequality'' (hint) & 24/25 exam & \rf{Lemma 7.3}{303}\\
+\bottomrule
+\end{tabularx}
+
+%=====================================================================
+\section{Patterns}
+\begin{note}{What the two exams have in common}
+\begin{itemize}
+\item \textbf{Chapters 7 and 8 every year}, carried by Chapter 1 tools: abstract GC/Dini, key decomposition, Hadamard derivatives (Lemma 1.11/1.12), functional $\delta$-method, Stacking Lemma, bracketing.
+\item \textbf{One ``computational'' problem} from Chapter 4 (EDF, censored MLE, $\delta$-method), possibly mixed with Chapter 5 (Tweedie) or Chapter 7 (AFT/PH).
+\item \textbf{Each exam problem was later absorbed into the notes} (Prop 7.4; \S8.1.5; Prop 7.5, Thm 7.6, Prop 8.6, Thm 8.7). The next exam is therefore likely to be a \emph{variant}: a new functional, a new estimator, a bootstrap or uncensored version, proved with the same templates.
+\item \textbf{Hints name the key lemma} (telescoping identity, Mauro's inequality). Use them literally.
+\item \textbf{Assumptions are generous}: continuity of $H$, $H_1$, $p^c_{jk}$, $C_j$ is given exactly when Dini is needed; $\E N_{jk}(t)^2<\infty$ is given exactly when Prop 6.3 or bracketing needs it. Ask yourself why each assumption is there.
+\end{itemize}
+\end{note}
+
+%=====================================================================
+\section{Likely variants for the coming exam}
+Each item lists the probable question and the route. Toolbox sections in brackets.
+\begin{enumerate}
+\item \textbf{A new functional of NA/KM/AJ}: restricted mean $\int_0^\tau(1-\Fn)$, a cumulative incidence function, $-\log(1-\Fn)$, a kernel-smoothed hazard. Consistency via continuity of the map + Thm 7.1/8.1; weak limit via Lemma 1.11/1.12 + Thm 1.17; variance from the covariance of $\mathbb W$ or $\mathbb Z$ [3.2, 3.5, 3.6].
+\item \textbf{A bootstrap version of something in the syllabus}: Hill, kernel density, conditional NA, AJ. Prop 6.3 pointwise, Dini uniformly, continuous maps [3.8].
+\item \textbf{Conditional (kernel-weighted) multistate}, \S8.2 (in the syllabus): pointwise via Nadaraya--Watson (Ch.\,2), uniform via abstract GC + key decomposition, weak convergence via Thm 1.20 + Stacking + functional $\delta$; rate $\sqrt{nh}$ [3.1, 3.3, 3.4].
+\item \textbf{Censored parametric model}: Gompertz, Weibull, piecewise-constant hazard, Poisson regression with offset; derive the likelihood, MLE, information, $\delta$-method, plug-in variance [4.2, 4.1, 2.7].
+\item \textbf{Exact identities for KM/NA}: telescoping products, IPCW weights, alive--dead $\Rightarrow$ AJ $=$ KM, competing risks cumulative incidence (Exercises 7.3, 8.2, 8.6) [4.5].
+\item \textbf{Kernel estimator variants}: consistency by bias/variance + Chebyshev, CLT by Lyapounov; or a triangular-array argument like Thm 7.10 [2.1, 2.5, 2.6].
+\item \textbf{EDF/GLM}: show a law is EDF, read off mean $b'(\theta)$ and variance $\phi b''(\theta)$, variance function [results sheet].
+\item \textbf{Learning theory}: LOOCV shortcut, covariance penalty, bagging/RF variance, PD/PI in a simple model (Exercises 6.2, 6.10) [4.3, 4.6].
+\item \textbf{Reserving}: CL/BF numbers, Mack unbiasedness/uncorrelatedness, CDR martingale (Exercises 5.2, 5.3) [4.3, 4.4].
+\end{enumerate}
+
+\end{document}
