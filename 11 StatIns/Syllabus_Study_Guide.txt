@@ -1,0 +1,88 @@
+The following is Martin Bladts message on Absalon regarding a Study Guide for the Syllabus for Statistics for Insurance
+
+Study Guide – Syllabus
+
+Chapter 1
+
+1.1
+
+1.2
+
+1.3
+
+1.4: Sections 1.4.1–1.4.4
+
+1.5: Only empirical distributions
+
+
+Chapter 2
+
+2.1
+
+2.2
+
+2.3
+
+
+Chapter 3
+
+3.1
+
+3.2
+
+3.3
+
+3.4
+
+
+Chapter 4
+
+4.1
+
+4.3: Sections 4.3.1–4.3.3 (without proofs)
+
+
+Chapter 5
+
+5.1
+
+
+Chapter 6
+
+6.1
+
+6.2
+
+6.3:
+
+6.3.1–6.3.5
+
+6.3.7–6.3.9
+
+
+Chapter 7
+
+7.1
+
+7.2 (no variance proofs)
+
+7.3 (only Poisson regression proofs)
+
+7.6: Sections 7.6.1–7.6.3 (no proofs)
+
+
+Chapter 8
+
+8.1:
+
+8.1.1–8.1.4
+
+8.1.7
+
+8.2:
+
+8.2.1–8.2.4
+
+8.2.5 (no proofs)
+
+8.3: Estimators (no proofs)
